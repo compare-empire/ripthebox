@@ -204,7 +204,8 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
   }
 
   function skip() {
-    if (!cur) return;
+    // After the last card the pack is already counted (next()); counting it again would double it.
+    if (!cur || idx >= cur.length) return;
     setPacks((p) => p.concat([cur]));
     setIdx(cur.length);
     setPhase("spread");
@@ -224,7 +225,9 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
   const best = [...all].sort((x, y) => y.card[3] - x.card[3]).slice(0, 6);
   const lastPack = phase === "spread" && !done && cur ? cur : null;
   const packTotal = (p: Pull[]) => p.reduce((s, x) => s + x.card[3], 0);
-  const running = phase === "cards" && cur ? cur.slice(0, idx + 1) : [];
+  // The cards of the pack in hand seen so far. Once the last card is flicked the pack is in `packs` (next()), so it
+  // must not be counted here as well: the total used to jump to double for a moment and roll back.
+  const running = phase === "cards" && cur && idx < cur.length ? cur.slice(0, idx + 1) : [];
   const runningAll = all.concat(phase === "cards" ? running : []);
   const shownReal = runningAll.reduce((s, x) => s + worth(x.card[3], BULK_CENTS), 0);
   const shownTotal = runningAll.reduce((s, x) => s + x.card[3], 0);
@@ -239,7 +242,7 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
   return (
     <section ref={root} className={`opener ${prefs.anim ? "anim" : "still"}`} aria-label="Open a virtual pack" style={{ ["--pa" as string]: a, ["--pb" as string]: b }}>
       <div className="hud" aria-live="polite">
-        <div className="hud-n"><span>Packs</span><b>{Math.min(opened + (phase === "cards" ? 1 : 0), P.packs)}<small>/{P.packs}</small></b></div>
+        <div className="hud-n"><span>Packs</span><b>{Math.min(opened + (phase === "cards" && cur && idx < cur.length ? 1 : 0), P.packs)}<small>/{P.packs}</small></b></div>
         <div className="hud-v">
           <span>Your pulls (cards $1+)</span>
           <Roll cents={shownReal} />
