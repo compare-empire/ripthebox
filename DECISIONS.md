@@ -14,3 +14,10 @@ The owner picked it on a decision card and chose the domain ripthebox.com (US$11
 - Static and cheap on purpose: the site cut on 9 Dec (Motor, SportsCardCompare, Figure) cost more than it earned.
 - Reads: two weeks after launch (rips per visitor, shares, buy clickers per 100, cost). Kill if under A$10 earned in the first
   four weeks.
+
+## 2026-12-11: public repository, first release by hand
+
+Vercel blocks a deployment whose commit author is not a team member on a private repository, so the bot's daily
+`data: daily prices [deploy]` commit was blocked. The owner made the repository public (card, 11 Dec), as TCG Release Dates
+is, and asked for the first release now rather than at the next daily commit. A blocked deployment cannot be redeployed,
+so this entry's merge carries the one `[deploy]` marker, on the owner's word. Nothing private lives here.
