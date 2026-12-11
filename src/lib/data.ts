@@ -3,11 +3,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { PACKS } from "@/content/packs";
 import { missingPools, packEv } from "./model";
-import type { PackModel, SetData } from "./types";
+import type { CardRow, PackModel, SetData } from "./types";
 
 const DIR = path.join(process.cwd(), "data", "sets");
 
 export interface LiveSet { m: PackModel; d: SetData; ev: number }
+
+/** A pool in an order that does not depend on prices. */
+export function stablePool(rows: CardRow[]): CardRow[] {
+  return [...rows].sort((a, b) => a[0] - b[0]);
+}
 
 let cache: LiveSet[] | null = null;
 export function liveSets(): LiveSet[] {
@@ -18,6 +23,9 @@ export function liveSets(): LiveSet[] {
     if (!fs.existsSync(f)) continue;
     const d = JSON.parse(fs.readFileSync(f, "utf8")) as SetData;
     if (missingPools(m, d).length) continue;
+    // A shared rip (?r=seed) picks cards by their place in the pool. The file lists a pool dearest first, so a price
+    // move would reshuffle it and yesterday's link would replay other cards: keep every pool in TCGplayer id order.
+    for (const k of Object.keys(d.pools)) d.pools[k] = stablePool(d.pools[k]);
     out.push({ m, d, ev: packEv(m, d) });
   }
   cache = out.sort((a, b) => b.m.released.localeCompare(a.m.released));

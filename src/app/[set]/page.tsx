@@ -71,21 +71,15 @@ export default function SetPage({ params }: { params: { set: string } }) {
       </div>
       <p>
         {boxEv >= price
-          ? `On average a ${m.set} ${unit} pulls ${usd0(boxEv - price)} more than it costs, but the average is pulled up by a few very rare cards: ${Math.round(beat * 100)}% of the ${unit === "box" ? "boxes" : "bundles"} we opened in 4,000 tries beat the price.`
-          : `On average a ${m.set} ${unit} pulls ${usd0(price - boxEv)} less than it costs. Only ${Math.round(beat * 100)}% of the ${unit === "box" ? "boxes" : "bundles"} we opened in 4,000 tries beat the price, so if you want one card, buying it is usually cheaper.`}{" "}
+          ? `On average one ${m.set} ${unit} pulls ${usd0(boxEv - price)} more than it costs, but the average is pulled up by a few very rare cards: ${Math.round(beat * 100)}% of the ${unit === "box" ? "boxes" : "bundles"} we opened in 4,000 tries beat the price.`
+          : `On average one ${m.set} ${unit} pulls ${usd0(price - boxEv)} less than it costs. Only ${Math.round(beat * 100)}% of the ${unit === "box" ? "boxes" : "bundles"} we opened in 4,000 tries beat the price, so if you want one card, buying it is usually cheaper.`}{" "}
         These are TCGplayer market prices; selling cards yourself brings in less after fees and postage.
       </p>
 
       <h2>Where to buy the {m.set} {unit}</h2>
+      {/* TCGplayer, then the eBay search, then the cheapest store: the order of every Compare Empire price table. */}
       <table className="rows">
         <tbody>
-          {d.box.cheapest && d.box.cheapest.source !== "tcgplayer" && (
-            <tr>
-              <td>{d.box.cheapest.name}</td>
-              <td className="n">{usd(d.box.cheapest.cents)}</td>
-              <td><BuyLink href={storeUrl(d.box.cheapest.url)} source={d.box.cheapest.source} market="US" placement="where-store" paid={false}>link</BuyLink></td>
-            </tr>
-          )}
           <tr>
             <td>TCGplayer</td>
             <td className="n">{d.box.market ? `${usd(d.box.market)} market` : "see price"}</td>
@@ -96,6 +90,13 @@ export default function SetPage({ params }: { params: { set: string } }) {
               <td>eBay <small className="muted">Ad</small></td>
               <td className="n">search</td>
               <td><BuyLink href={ebay} source="ebay" market="US" placement="where-ebay" paid>link</BuyLink></td>
+            </tr>
+          )}
+          {d.box.cheapest && d.box.cheapest.source !== "tcgplayer" && (
+            <tr>
+              <td>{d.box.cheapest.name}</td>
+              <td className="n">{usd(d.box.cheapest.cents)}</td>
+              <td><BuyLink href={storeUrl(d.box.cheapest.url)} source={d.box.cheapest.source} market="US" placement="where-store" paid={false}>link</BuyLink></td>
             </tr>
           )}
         </tbody>

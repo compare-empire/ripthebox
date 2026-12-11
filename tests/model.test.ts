@@ -57,3 +57,21 @@ test("committed set files load and have every pool the model uses", () => {
     assert.ok(packEv(m, d) > 0);
   }
 });
+
+test("a shared rip survives a price move: pools are replayed in id order, not price order", async () => {
+  const { stablePool } = await import("../src/lib/data");
+  const one = { label: "s", picks: [{ pool: "A", w: 1 }] };
+  const m = { ...PACKS[0], slots: Array.from({ length: 12 }, () => one) };
+  const day1: SetData = { ...fixture, pools: { A: [[3, "c", "3", 900], [1, "a", "1", 500], [2, "b", "2", 100]] } };
+  // Next day the prices swap places, so the file lists the same cards in another order.
+  const day2: SetData = { ...fixture, pools: { A: [[2, "b", "2", 950], [1, "a", "1", 500], [3, "c", "3", 90]] } };
+  const ids = (d: SetData) => openPack(m, { ...d, pools: { A: stablePool(d.pools.A) } }, rng(1234)).map((x) => x.card[0]);
+  assert.deepEqual(ids(day1), ids(day2));
+  assert.ok(new Set(ids(day1)).size > 1);
+});
+
+test("the box price never counts a sold-out, stale or pre-order row, and never eBay", () => {
+  const src = fs.readFileSync("scripts/sync.ts", "utf8");
+  assert.match(src, /flags & 4 \|\| !\(flags & 1\) \|\| flags & 2\) continue/);
+  assert.match(src, /source === "ebay"\) continue/);
+});

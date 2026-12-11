@@ -51,6 +51,7 @@ export const PACKS: PackModel[] = [
     notes: [
       "Riot publishes the Epic, alternate art, Overnumbered and Signature rates. It does not publish how often the foil slot upgrades to a Rare or Epic, so we leave that out, which makes our box value slightly low.",
       "We assume the foil slot is half commons, half uncommons; Riot does not give that split.",
+      "Riot does not say which slot an alternate art, Overnumbered or Signature card takes; we put it in place of one common.",
       "Every card of one rarity is treated as equally likely.",
       "Runes (the token slot) are left out: they sell for cents.",
     ],

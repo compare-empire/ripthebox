@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { boxPrice, liveSets } from "@/lib/data";
 import { usd, usd0 } from "@/lib/format";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   const sets = liveSets();

@@ -21,3 +21,16 @@ Vercel blocks a deployment whose commit author is not a team member on a private
 `data: daily prices [deploy]` commit was blocked. The owner made the repository public (card, 11 Dec), as TCG Release Dates
 is, and asked for the first release now rather than at the next daily commit. A blocked deployment cannot be redeployed,
 so this entry's merge carries the one `[deploy]` marker, on the owner's word. Nothing private lives here.
+
+## 2026-12-11: review fixes (independent test of the launch)
+
+- **A shared rip replays in TCGplayer id order.** The set file lists each pool dearest first and the opener picks a card by
+  its place in the pool, so a day's price moves would have made yesterday's `?r=` link replay other cards. `liveSets()` now
+  puts every pool in id order (`stablePool`). The prices on a replay are still today's, so its total can drift; a card that
+  gains or loses its price still shifts the pool.
+- **The box price is in stock only.** `scripts/sync.ts` took any row with the in-stock OR the pre-order bit; the page says
+  "in stock", so a pre-order row no longer counts.
+- **Price table order**: TCGplayer, the eBay search (Ad), then the cheapest store, as on every Compare Empire price table
+  (owner, 3 and 5 Dec). The "cheapest box today" figure is unchanged.
+- Wording: a bundle is called a bundle in the verdict and its buy button; "a Origins" is gone; the page says the showcase
+  cards take a common's place (Riot does not name the slot). The home page has its canonical.
