@@ -1,0 +1,66 @@
+/* VOICE playful but honest: a game with a price sheet under it
+   IDEA a booster pack torn open on a card-shop counter
+   PICTURE the pulled cards themselves, fanned in a grid, hits glowing foil orange
+   COLOUR deep ink ground, white cards, foil orange for hits and the main button, green/red only for the verdict
+   TYPE system UI, tabular figures for every price
+   LAYOUT one 1080px column; the opener first, the buying facts under it */
+:root{color-scheme:dark;--bg:#10141f;--panel:#182033;--line:#2a3550;--ink:#eef2fa;--mut:#9aa6bf;--acc:#ff7a1a;--acc2:#ffa35c;--up:#2fbf71;--down:#ef5a5a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+a{color:var(--acc2)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:58px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:19px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{width:22px;height:30px;border-radius:4px;background:linear-gradient(135deg,var(--acc),#ffd2a8 55%,var(--acc));transform:rotate(-8deg);box-shadow:3px 3px 0 #000a}
+header nav{display:flex;gap:16px}header nav a{color:var(--mut);text-decoration:none}header nav a:hover{color:var(--ink)}
+main{padding-block:28px 56px}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+h2{font-size:22px;line-height:1.25;margin:40px 0 12px}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;color:var(--mut)}
+.muted{color:var(--mut)}.small{font-size:14px}.center{text-align:center;margin-inline:auto}
+.crumbs{font-size:14px;color:var(--mut);margin-bottom:10px}.crumbs a{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--acc);color:#1a0d00;font:700 16px system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--acc2);color:#1a0d00}
+.btn.big{font-size:18px;padding:14px 26px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{border-color:var(--acc);color:var(--ink)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+/* home */
+.hero{padding:12px 0 8px}
+.sets{list-style:none;margin:20px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.setcard{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);text-decoration:none;height:100%}
+.setcard:hover{border-color:var(--acc)}
+.setcard img{width:100%;height:180px;object-fit:contain;background:#fff;border-radius:10px;padding:8px}
+.setcard .g{font-size:13px;color:var(--mut)}.setcard b{font-size:22px}.setcard .ev{color:var(--acc2);font-weight:700}
+.setcard .btn{margin-top:auto;align-self:flex-start}
+/* opener */
+.opener{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,24px);margin:20px 0}
+.opbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tally{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:18px 0 8px}
+.tally span{display:block;font-size:13px;color:var(--mut)}.tally b{font-size:clamp(24px,4vw,34px);font-variant-numeric:tabular-nums}.tally small{display:block;color:var(--mut);font-size:13px}
+.meter{grid-column:1/-1;height:10px;background:#0b0f18;border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#ffd2a8);transition:width .4s}
+.verdict{border-radius:12px;padding:12px 14px;margin:10px 0}.verdict p{font-weight:700;font-size:18px;margin-bottom:10px}
+.verdict.up{background:#123b28}.verdict.down{background:#3b1717}
+.pulls{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.pulls li{background:#0b0f18;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;animation:flip .45s both}
+.pulls li.hit{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc),0 0 22px #ff7a1a66}
+.pulls img{width:100%;height:auto;aspect-ratio:5/7;object-fit:contain;border-radius:6px;background:#1c2335}
+.nm{font-size:13px;line-height:1.3}.pr{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pulls a,.chase a{font-size:13px;font-weight:700}
+@keyframes flip{from{opacity:0;transform:translateY(10px) rotateY(70deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pulls li{animation:none}.meter i{transition:none}}
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 14px}
+.facts div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.facts span{display:block;font-size:13px;color:var(--mut)}.facts b{font-size:26px;font-variant-numeric:tabular-nums}
+table.rows{width:100%;border-collapse:collapse;max-width:640px}
+.rows th,.rows td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}.rows th{font-size:13px;color:var(--mut);font-weight:600}
+.rows .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chase{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.chase li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:3px}
+.chase img{width:100%;height:auto;aspect-ratio:5/7;object-fit:contain;border-radius:6px;background:#0b0f18}
+footer.foot{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:22px 0 40px}
+footer.foot a{color:var(--mut)}
+@media(max-width:600px){.facts{grid-template-columns:minmax(0,1fr)}.tally{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pulls{grid-template-columns:repeat(2,minmax(0,1fr))}}

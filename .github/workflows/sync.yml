@@ -1,0 +1,53 @@
+name: Daily prices
+# Once a day, after TCG Prices' import (21:37 UTC) and the singles import have published: rebuild data/sets from
+# Specifxx/tcgsinglesdb (card prices) and Specifxx/tcgcompare (box prices), and commit. The subject carries [deploy]:
+# that is this site's one build a day.
+on:
+  schedule:
+    - cron: "41 23 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ripthebox-data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Specifxx/tcgcompare
+          path: tcgprices-data
+          sparse-checkout: data/public
+          sparse-checkout-cone-mode: true
+      - uses: actions/checkout@v4
+        with:
+          repository: Specifxx/tcgsinglesdb
+          path: singles-data
+          sparse-checkout: data/cards
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Build the set files
+        run: npx tsx scripts/sync.ts
+        env:
+          TCGPRICES_DIR: tcgprices-data
+          SINGLES_DIR: singles-data
+      - run: npm test
+      - name: Commit
+        run: |
+          git config user.name "ripthebox-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git commit -m "data: daily prices [deploy]"
+          git push

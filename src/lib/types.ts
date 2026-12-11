@@ -1,0 +1,45 @@
+export interface PoolDef {
+  rarity: string[];
+  /** Which printing's price counts: "any" = the dearest printing the card has (sets with one printing). */
+  printing: "Normal" | "Foil" | "any";
+  has?: string;
+  not?: string[];
+  /** Another singles set file of the same game (e.g. a subset). */
+  set?: string;
+}
+export interface Pick { pool: string; w: number }
+export interface Slot { label: string; picks: Pick[] }
+export interface PackModel {
+  slug: string;
+  game: string;
+  set: string;
+  released: string;
+  singles: { game: string; set: string };
+  tcgSetId: number;
+  box: { id: number; name: string; packs: number };
+  pack: { id: number; name: string };
+  source: { kind: "publisher" | "community"; label: string; url: string };
+  pools: Record<string, PoolDef>;
+  slots: Slot[];
+  notes: string[];
+}
+/** [TCGplayer id, name, number, price in US cents] */
+export type CardRow = [number, string, string, number];
+export interface SealedPrice {
+  id: number;
+  name: string;
+  image: string | null;
+  tcgUrl: string;
+  /** TCGplayer market price, US cents */
+  market: number | null;
+  /** Cheapest in-stock US seller (store or TCGplayer) */
+  cheapest: { source: string; name: string; cents: number; url: string } | null;
+  sellers: number;
+}
+export interface SetData {
+  slug: string;
+  checked: string;
+  box: SealedPrice & { packs: number };
+  pack: SealedPrice | null;
+  pools: Record<string, CardRow[]>;
+}
