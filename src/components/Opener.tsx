@@ -58,10 +58,11 @@ export function Opener({ m, d, price, buyHref }: { m: PackModel; d: SetData; pri
   const last = pulls[pulls.length - 1] ?? [];
   const shown = done ? best : last;
   const sub = (pl: string, id?: number) => subId(m.slug, pl, id);
+  const unit = m.box.name.includes("Bundle") ? "bundle" : "box";
 
   async function share() {
     const url = `${window.location.origin}${window.location.pathname}?r=${seed}`;
-    const text = `I pulled ${usd0(total)} from a virtual ${m.set} ${m.box.name.includes("Bundle") ? "bundle" : "box"} that costs ${usd0(price)}. Your turn:`;
+    const text = `I pulled ${usd0(total)} from a virtual ${m.set} ${unit} that costs ${usd0(price)}. Your turn:`;
     try { track("share", { set: m.slug }); } catch {}
     try {
       if (navigator.share) { await navigator.share({ text, url }); return; }
@@ -75,21 +76,21 @@ export function Opener({ m, d, price, buyHref }: { m: PackModel; d: SetData; pri
         <button className="btn big" onClick={onePack}>
           {pulls.length && !done ? `Open pack ${pulls.length + 1} of ${m.box.packs}` : "Open a pack"}
         </button>
-        <button className="btn ghost" onClick={wholeBox}>Open the whole {m.box.packs}-pack {m.box.name.includes("Bundle") ? "bundle" : "box"}</button>
+        <button className="btn ghost" onClick={wholeBox}>Open the whole {m.box.packs}-pack {unit}</button>
       </div>
 
       <div className="tally" aria-live="polite">
         <div><span>Your pulls</span><b>{usd(total)}</b><small>{pulls.length} of {m.box.packs} packs</small></div>
-        <div><span>The real {m.box.name.includes("Bundle") ? "bundle" : "box"} today</span><b>{usd(price)}</b><small>cheapest US seller</small></div>
+        <div><span>The real {unit} today</span><b>{usd(price)}</b><small>cheapest US seller</small></div>
         <div className="meter" aria-hidden><i style={{ width: `${Math.min(100, (total / price) * 100)}%` }} /></div>
       </div>
 
       {done && (
         <div className={`verdict ${total >= price ? "up" : "down"}`}>
-          <p>{total >= price ? `You beat the box by ${usd(total - price)}.` : `You'd be down ${usd(price - total)} on this box.`} Your best pulls:</p>
+          <p>{total >= price ? `You beat the ${unit} by ${usd(total - price)}.` : `You'd be down ${usd(price - total)} on this ${unit}.`} Your best pulls:</p>
           <div className="opbar">
             <button className="btn" onClick={share}>{copied ? "Link copied" : "Share this rip"}</button>
-            <a className="btn ghost" href={buyHref} target="_blank" rel="sponsored nofollow noopener" data-src="tcgplayer" data-mk="US" data-pl="opener-box">Buy the real box</a>
+            <a className="btn ghost" href={buyHref} target="_blank" rel="sponsored nofollow noopener" data-src="tcgplayer" data-mk="US" data-pl="opener-box">Buy the real {unit}</a>
           </div>
         </div>
       )}

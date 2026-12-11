@@ -51,7 +51,7 @@ function sealed(setId: number, id: number): SealedPrice | null {
   const rows: { source: string; name: string; cents: number; url: string }[] = [];
   for (const [source, cents, flags, ref, printing] of e?.o ?? []) {
     if (!Number.isFinite(cents) || cents <= 0) continue;
-    if (flags & 4 || (flags & 3) === 0) continue; // stale or sold out
+    if (flags & 4 || !(flags & 1) || flags & 2) continue; // stale, sold out, or a pre-order: the page says "in stock"
     if (printing && printing !== "Normal") continue;
     if (source === "ebay") continue;
     if (source === "tcgplayer") {
