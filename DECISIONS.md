@@ -34,3 +34,22 @@ so this entry's merge carries the one `[deploy]` marker, on the owner's word. No
   (owner, 3 and 5 Dec). The "cheapest box today" figure is unchanged.
 - Wording: a bundle is called a bundle in the verdict and its buy button; "a Origins" is gone; the page says the showcase
   cards take a common's place (Riot does not name the slot). The home page has its canonical.
+
+## 2026-12-11: the pack opening rebuilt, bulk counted at nothing, 13 sets
+
+Owner: "it should feel like you're opening a pack ... turn it on or off ... a quick open ... edge the cards ... as many more
+products". The opener is now a three.js foil pack you tear open by swiping across its top (our own two-colour design drawn
+on a canvas, never publisher art; a flat CSS pack when WebGL is missing), then a hand of cards you flick away, drag down to
+edge the next one and tilt for the holo foil. Hits are held to the back of the hand, as in a real pack. Three switches,
+kept in localStorage: Animations (off by default under prefers-reduced-motion), Quick open, Sound (WebAudio, synthesised,
+no files). three.js loads only when a pack is opened.
+
+The headline value now counts only cards worth $1 or more (`BULK_CENTS`): bulk at full market value made "the average box
+pulls $212" a claim no one could cash. The market total with bulk is still shown beside it.
+
+New sets, each rate from a named source (`src/content/packs.ts`): Pokémon Mega Evolution, Phantasmal Flames, Perfect Order,
+Chaos Rising and Pitch Black (TCGplayer Authentication Center counts, listed by UltraBall), Delta Reign (TCGTalk, 252
+packs); Riftbound Radiance (TCGTalk + Riot's Ultimate rate), Unleashed and Vendetta (TCGTalk); Lorcana Hyperia City (The
+Deck Box, 1,056 packs); Magic The Hobbit (Wizards' own rates). The Pokémon sets can also be opened as a Booster Bundle
+(6 packs, `bundle`), with its own price and buy link; a shared bundle rip carries `&b=1`. Left out on purpose: Magic
+Reality Fracture (its echoed pairs need a model of their own) and One Piece (no English count we trust).

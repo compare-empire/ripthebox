@@ -8,3 +8,5 @@ export function longDate(iso: string): string {
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 export const cardImage = (id: number) => `https://tcgplayer-cdn.tcgplayer.com/product/${id}_200w.jpg`;
+/** A sharper card image for the big card in the hand. */
+export const cardImageLg = (id: number) => `https://tcgplayer-cdn.tcgplayer.com/product/${id}_400w.jpg`;
