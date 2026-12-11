@@ -1,0 +1,36 @@
+# Working in this repo
+
+Rip the Box (ripthebox.com): open a virtual booster box where every pulled card carries its real TCGplayer market price, then
+see the average box value against the cheapest box today. Built 2026-12-11 on TCG Release Dates' static engine
+(`compare-empire/tcgreleasedates`). Read `README.md`, then `DECISIONS.md`. Trading-card side of the network.
+
+## Rules
+
+- **Pull rates only from a named source**: the publisher's own words, or a named community count labelled as an estimate
+  (`src/content/packs.ts`, `source.kind`). A set with neither gets no pack. Never invent or "round" a rate; every slot sums
+  to 1 (`tests/model.test.ts`).
+- **Data only from our own public files, by TCGplayer id**: card prices from `Specifxx/tcgsinglesdb` `data/cards`, box prices
+  from `Specifxx/tcgcompare` `data/public` (`scripts/sync.ts`). Never visit a store, never match by title, never a database.
+  Never edit `data/` by hand.
+- **Never an eBay price** (eBay is a tagged search row), never a converted price, US sellers only for box prices.
+- **It is a game, not gambling**: nothing to pay, nothing to win. Say market prices are before fees.
+- **Static only**: `generateStaticParams` + `dynamicParams = false`, no `revalidate`, no request reads, `prefetch={false}`,
+  the opener runs in the browser (`tests/cost-rules.test.ts`). No image server: share is text + link with a replay seed.
+- Links: TCGplayer through Impact, eBay through EPN campaign 5339155912, sub id prefix `rtb-` (`src/lib/affiliate.ts`).
+  At most ONE link to another Compare Empire site, in the footer.
+
+## Deploys are gated: never add `[deploy]` to a commit subject
+
+Production builds only a commit whose SUBJECT carries `[deploy]` (`scripts/vercel-ignore-build.sh`). The daily data commit
+(`data: daily prices [deploy]`) is the one build a day. "Push to prod" means land on `main` and ride it. `claude/*` branches
+never deploy.
+
+## Checks
+
+```
+npm run typecheck
+npm run lint
+npm test
+```
+
+Record non-obvious decisions in `DECISIONS.md` (newest at the bottom).
