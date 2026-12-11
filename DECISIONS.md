@@ -53,3 +53,10 @@ packs); Riftbound Radiance (TCGTalk + Riot's Ultimate rate), Unleashed and Vende
 Deck Box, 1,056 packs); Magic The Hobbit (Wizards' own rates). The Pokémon sets can also be opened as a Booster Bundle
 (6 packs, `bundle`), with its own price and buy link; a shared bundle rip carries `&b=1`. Left out on purpose: Magic
 Reality Fracture (its echoed pairs need a model of their own) and One Piece (no English count we trust).
+
+## 2026-12-11: review of the rebuild (Fable)
+
+Pass. Rates re-read at their sources (UltraBall, TCGTalk, Nerd Snack, Wizards), every slot sums to 1, the 13 set files
+rebuilt from tcgsinglesdb and tcgcompare match the committed ones card for card. One bug fixed: after the last card of a
+pack was flicked, the pack was counted both in the box so far and as the pack in hand for a quarter of a second, so "Your
+pulls" jumped to double and rolled back; "Show all cards" pressed in that moment would have added the pack twice.
