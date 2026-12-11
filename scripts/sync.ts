@@ -83,6 +83,10 @@ for (const m of PACKS) {
   const box = sealed(m.tcgSetId, m.box.id);
   if (!box) { console.warn(`${m.slug}: box ${m.box.id} not in TCG Prices' catalogue, skipped`); continue; }
   const data: SetData = { slug: m.slug, checked: today, box: { ...box, packs: m.box.packs }, pack: sealed(m.tcgSetId, m.pack.id), pools };
+  if (m.bundle) {
+    const b = sealed(m.tcgSetId, m.bundle.id);
+    data.bundle = b ? { ...b, packs: m.bundle.packs } : null;
+  }
   const miss = missingPools(m, data);
   if (miss.length) { console.warn(`${m.slug}: no priced cards in ${miss.join(", ")}, skipped`); continue; }
   fs.writeFileSync(path.join(OUT, `${m.slug}.json`), JSON.stringify(data) + "\n");

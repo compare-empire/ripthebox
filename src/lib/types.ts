@@ -1,7 +1,8 @@
 export interface PoolDef {
   rarity: string[];
-  /** Which printing's price counts: "any" = the dearest printing the card has (sets with one printing). */
-  printing: "Normal" | "Foil" | "any";
+  /** Which printing's price counts (TCGplayer's printing name: "Normal", "Foil", "Holofoil", "Reverse Holofoil",
+   *  "Cold Foil"...). "any" = the dearest printing the card has (sets with one printing). */
+  printing: string;
   has?: string;
   not?: string[];
   /** Another singles set file of the same game (e.g. a subset). */
@@ -17,11 +18,15 @@ export interface PackModel {
   singles: { game: string; set: string };
   tcgSetId: number;
   box: { id: number; name: string; packs: number };
+  /** A smaller sealed product of the same packs (a booster bundle), opened from the same page. */
+  bundle?: { id: number; name: string; packs: number };
   pack: { id: number; name: string };
   source: { kind: "publisher" | "community"; label: string; url: string };
   pools: Record<string, PoolDef>;
   slots: Slot[];
   notes: string[];
+  /** The wrapper's two colours (our own design, never the publisher's art). Defaults by game. */
+  look?: [string, string];
 }
 /** [TCGplayer id, name, number, price in US cents] */
 export type CardRow = [number, string, string, number];
@@ -41,5 +46,6 @@ export interface SetData {
   checked: string;
   box: SealedPrice & { packs: number };
   pack: SealedPrice | null;
+  bundle?: (SealedPrice & { packs: number }) | null;
   pools: Record<string, CardRow[]>;
 }

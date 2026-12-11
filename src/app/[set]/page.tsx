@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Opener } from "@/components/Opener";
+import { Opener, type Product } from "@/components/Opener";
 import { BuyLink } from "@/components/BuyLink";
 import { boxPrice, liveSets, setBySlug } from "@/lib/data";
-import { beatRate, poolMean } from "@/lib/model";
+import { BULK_CENTS, beatRate, packEv, poolMean, poolOdds } from "@/lib/model";
 import { cardImage, longDate, odds, usd, usd0 } from "@/lib/format";
 import { ebaySearchUrl, storeUrl, subId, tcgplayerUrl } from "@/lib/affiliate";
 
@@ -31,26 +31,32 @@ export default function SetPage({ params }: { params: { set: string } }) {
   const price = boxPrice(s);
   if (price == null) notFound();
   const unit = m.box.name.includes("Bundle") ? "bundle" : "box";
-  const boxEv = s.ev * m.box.packs;
-  const beat = beatRate(m, d, price);
+  // Honest value: cards under $1 are bulk and count as nothing; the market total with bulk is shown beside it.
+  const boxEv = packEv(m, d, BULK_CENTS) * m.box.packs;
+  const boxAll = s.ev * m.box.packs;
+  const beat = beatRate(m, d, price, 4000, 7, BULK_CENTS);
   const sub = (pl: string, id?: number) => subId(m.slug, pl, id);
   const tcgBox = tcgplayerUrl(d.box.tcgUrl, sub("box", d.box.id));
+  const products: Product[] = [{ key: "box", name: m.box.name, packs: m.box.packs, price, buyHref: tcgBox, unit }];
+  const bp = d.bundle ? d.bundle.cheapest?.cents ?? d.bundle.market : null;
+  if (d.bundle && bp) {
+    products.push({ key: "bundle", name: d.bundle.name, packs: d.bundle.packs, price: bp, buyHref: tcgplayerUrl(d.bundle.tcgUrl, sub("bundle", d.bundle.id)), unit: "bundle" });
+  }
   const ebay = ebaySearchUrl(`${m.game} ${m.box.name}`, "US", sub("ebay-box"));
 
   // Rarity odds per pack: the chance a pack holds at least one card from each pool.
-  const poolOdds = new Map<string, number>();
-  for (const slot of m.slots) for (const p of slot.picks) poolOdds.set(p.pool, 1 - (1 - (poolOdds.get(p.pool) ?? 0)) * (1 - p.w));
+  const chance = poolOdds(m);
   const rarityOf = (k: string) => {
     const def = m.pools[k];
     const extra = def.has ? ` ${def.has.replace(/[()]/g, "")}` : def.printing === "Foil" ? " foil" : "";
     return `${def.rarity.join("/")}${extra}`;
   };
   const chase = Object.entries(d.pools)
-    .filter(([k]) => (poolOdds.get(k) ?? 1) < 0.5)
+    .filter(([k]) => (chance.get(k) ?? 1) < 0.5)
     .flatMap(([k, rows]) => rows.map((r) => ({ r, k })))
     .sort((a, b) => b.r[3] - a.r[3])
     .slice(0, 12);
-  const pools = [...poolOdds.entries()].sort((a, b) => a[1] - b[1]);
+  const pools = [...chance.entries()].sort((a, b) => a[1] - b[1]);
 
   return (
     <>
@@ -61,11 +67,11 @@ export default function SetPage({ params }: { params: { set: string } }) {
         buying.
       </p>
 
-      <Opener m={m} d={d} price={price} buyHref={tcgBox} />
+      <Opener m={m} d={d} products={products} />
 
       <h2>Is the {m.set} {unit} worth it?</h2>
       <div className="facts">
-        <div><span>Average pulls per {unit}</span><b>{usd0(boxEv)}</b></div>
+        <div><span>Average pulls per {unit}, cards $1+</span><b>{usd0(boxEv)}</b><small>{usd0(boxAll)} counting bulk</small></div>
         <div><span>Cheapest {unit} today</span><b>{usd0(price)}</b></div>
         <div><span>{unit === "box" ? "Boxes" : "Bundles"} that pull more than that</span><b>{Math.round(beat * 100)}%</b></div>
       </div>
@@ -73,7 +79,8 @@ export default function SetPage({ params }: { params: { set: string } }) {
         {boxEv >= price
           ? `On average one ${m.set} ${unit} pulls ${usd0(boxEv - price)} more than it costs, but the average is pulled up by a few very rare cards: ${Math.round(beat * 100)}% of the ${unit === "box" ? "boxes" : "bundles"} we opened in 4,000 tries beat the price.`
           : `On average one ${m.set} ${unit} pulls ${usd0(price - boxEv)} less than it costs. Only ${Math.round(beat * 100)}% of the ${unit === "box" ? "boxes" : "bundles"} we opened in 4,000 tries beat the price, so if you want one card, buying it is usually cheaper.`}{" "}
-        These are TCGplayer market prices; selling cards yourself brings in less after fees and postage.
+        We count only cards worth $1 or more: a bulk common at 20 cents is not money anyone gets for it. Counting every card at market
+        the average is {usd0(boxAll)}. These are TCGplayer market prices; selling cards yourself brings in less after fees and postage.
       </p>
 
       <h2>Where to buy the {m.set} {unit}</h2>
