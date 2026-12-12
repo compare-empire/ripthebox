@@ -25,6 +25,9 @@ function ac(): AudioContext | null {
   }
 }
 
+/** Start the audio on the tap that opens a pack. Starting it on the first crackle froze the tear for a moment. */
+export function prime() { ac(); }
+
 function burst(c: AudioContext, dur: number, freq: number, q: number, gain: number, type: BiquadFilterType = "bandpass") {
   const src = c.createBufferSource();
   src.buffer = noise;

@@ -72,6 +72,7 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
   const [burst, setBurst] = useState<{ n: number; tier: Tier } | null>(null);
   const [packKey, setPackKey] = useState(0);
   const [edgeTip, setEdgeTip] = useState(true);
+  const [stageOn, setStageOn] = useState(false);
   const rRef = useRef<(() => number) | null>(null);
   const stage = useRef<PackStageApi>(null);
   const root = useRef<HTMLElement>(null);
@@ -144,6 +145,8 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
       if (prefs.anim) sfx.rip();
       return;
     }
+    sfx.prime();
+    setStageOn(true);
     setCur(pack);
     setIdx(0);
     setPackKey((k) => k + 1);
@@ -282,14 +285,15 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
           </button>
         )}
 
+        {/* Kept in the page once a pack has been opened, hidden between packs (see PackStage). */}
+        {stageOn && prefs.anim && (
+          <PackStage ref={stage} spec={spec} pack={packKey} show={phase === "pack" || phase === "emerge"} onTorn={onTorn} />
+        )}
         {(phase === "pack" || phase === "emerge" || phase === "cards") && cur && (
           <div className="table">
             <div className={`handwrap ${phase}`}>
               <Stack cards={cards} index={idx} onNext={next} onEdge={() => setEdgeTip(false)} />
             </div>
-            {(phase === "pack" || phase === "emerge") && (
-              <PackStage key={packKey} ref={stage} spec={spec} onTorn={onTorn} />
-            )}
             {burst && phase === "cards" && (
               <div key={burst.n} className={`burst ${burst.tier}`} aria-hidden>
                 {Array.from({ length: burst.tier === "ultra" ? 28 : 16 }, (_, i) => (

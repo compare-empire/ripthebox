@@ -77,6 +77,8 @@ export interface PackGL {
   pointer(nx: number, ny: number): void;
   /** The pack's width in CSS pixels and its tear line's y within the canvas. */
   metrics(): { width: number; tearY: number; top: number; bottom: number };
+  /** Seal the pack again for the next one: the canvas and the renderer are kept for the whole visit. */
+  reset(): void;
   /** A small shake when the finger first catches the edge. */
   nudge(): void;
   setActive(on: boolean): void;
@@ -219,7 +221,12 @@ export function createPackGL(canvas: HTMLCanvasElement, spec: ArtSpec, onSpark?:
     }
   }
 
+  let active = true;
+  let stale = false;
   function fit() {
+    // A hidden stage is not resized (the spread makes the theatre tall); it is fitted again when it is shown.
+    if (!active) { stale = true; return; }
+    stale = false;
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -231,7 +238,6 @@ export function createPackGL(canvas: HTMLCanvasElement, spec: ArtSpec, onSpark?:
   const ro = new ResizeObserver(fit);
   ro.observe(canvas);
 
-  let active = true;
   let raf = 0;
   let last = performance.now();
   const clock0 = last;
@@ -351,8 +357,27 @@ export function createPackGL(canvas: HTMLCanvasElement, spec: ArtSpec, onSpark?:
         bottom: proj(0, -H / 2 + drop).y,
       };
     },
+    reset() {
+      progress = 0;
+      dir = 1;
+      torn = false;
+      detach = 0;
+      drop = 0;
+      dropMs = 0;
+      dropDone = null;
+      cap.position.set(0, 0, 0);
+      cap.rotation.set(0, 0, 0);
+      cap.visible = true;
+      capMF.opacity = capMB.opacity = 1;
+      sLife.fill(0);
+      peel();
+    },
     nudge() { nudgeT = 0.35; },
-    setActive(on) { active = on; last = performance.now(); },
+    setActive(on) {
+      active = on;
+      last = performance.now();
+      if (on && stale) fit();
+    },
     dispose() {
       cancelAnimationFrame(raf);
       ro.disconnect();

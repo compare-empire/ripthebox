@@ -60,3 +60,15 @@ Pass. Rates re-read at their sources (UltraBall, TCGTalk, Nerd Snack, Wizards), 
 rebuilt from tcgsinglesdb and tcgcompare match the committed ones card for card. One bug fixed: after the last card of a
 pack was flicked, the pack was counted both in the box so far and as the pack in hand for a quarter of a second, so "Your
 pulls" jumped to double and rolled back; "Show all cards" pressed in that moment would have added the pack twice.
+
+## 2026-12-12: backup schedules for the daily prices; the pack canvas is kept for the visit
+
+- **The daily job has two backup schedules** (01:41 and 05:41 UTC). GitHub never started the first scheduled 23:41 UTC run
+  (11 Dec), so the rebuild sat unreleased until the owner saw "only 2 boxes" and the job was run by hand. A backup run does
+  nothing when a `data: daily prices` commit landed in the last 20 hours, so it is still one build a day.
+- **The WebGL pack is mounted once and hidden between packs** (`PackStage` `pack` / `show`, `PackGL.reset`). Measured on the
+  live site in Chrome: taking the WebGL canvas out of the page froze the tab for about 270 ms exactly as the cards were
+  revealed, every pack (no freeze with the flat pack; not image decoding, not the GL deletes). A bonus: the second pack no
+  longer pays the 150-200 ms it takes to build the scene.
+- **Sound starts on the tap that opens a pack** (`sfx.prime`), not on the first crackle: starting the audio there froze the
+  first tear for about 270 ms.
