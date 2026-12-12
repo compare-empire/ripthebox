@@ -5,6 +5,10 @@ name: Daily prices
 on:
   schedule:
     - cron: "41 23 * * *"
+    # GitHub can skip or badly delay a scheduled run (11 Dec 2026: the first one never came and the site stayed a day
+    # old). These two are the net: each runs only when no daily data commit landed in the last 20 hours.
+    - cron: "41 1 * * *"
+    - cron: "41 5 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -20,30 +24,47 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 40
+      - name: Skip a backup run when today's prices are already out
+        id: fresh
+        if: github.event_name == 'schedule' && github.event.schedule != '41 23 * * *'
+        run: |
+          last=$(git log -1 --format=%ct --grep='^data: daily prices' || true)
+          age=$(( $(date +%s) - ${last:-0} ))
+          echo "Last daily data commit: ${age}s ago."
+          if [ "$age" -lt 72000 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.fresh.outputs.skip != 'true'
         with:
           repository: Specifxx/tcgcompare
           path: tcgprices-data
           sparse-checkout: data/public
           sparse-checkout-cone-mode: true
       - uses: actions/checkout@v4
+        if: steps.fresh.outputs.skip != 'true'
         with:
           repository: Specifxx/tcgsinglesdb
           path: singles-data
           sparse-checkout: data/cards
           sparse-checkout-cone-mode: true
       - uses: actions/setup-node@v4
+        if: steps.fresh.outputs.skip != 'true'
         with:
           node-version: 20
           cache: npm
       - run: npm ci
+        if: steps.fresh.outputs.skip != 'true'
       - name: Build the set files
+        if: steps.fresh.outputs.skip != 'true'
         run: npx tsx scripts/sync.ts
         env:
           TCGPRICES_DIR: tcgprices-data
           SINGLES_DIR: singles-data
       - run: npm test
+        if: steps.fresh.outputs.skip != 'true'
       - name: Commit
+        if: steps.fresh.outputs.skip != 'true'
         run: |
           git config user.name "ripthebox-bot"
           git config user.email "actions@users.noreply.github.com"

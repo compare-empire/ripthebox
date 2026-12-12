@@ -10,9 +10,13 @@ export interface PackStageApi {
 }
 
 /** The sealed pack, on top of the card stack. Drag across it (or press Tear) to rip the top off. WebGL when it can;
- *  a flat drawn pack when WebGL is missing. */
-export const PackStage = forwardRef<PackStageApi, { spec: ArtSpec; onTorn: () => void }>(function PackStage(
-  { spec, onTorn },
+ *  a flat drawn pack when WebGL is missing.
+ *
+ *  It is mounted once and kept for the visit: `pack` counts the packs (a new number seals it again) and `show` says
+ *  when it is on stage. Taking a WebGL canvas out of the page froze the tab for about a quarter of a second, right
+ *  as the cards were revealed (measured live, 12 Dec 2026), so the canvas is hidden instead, its loop paused. */
+export const PackStage = forwardRef<PackStageApi, { spec: ArtSpec; pack: number; show: boolean; onTorn: () => void }>(function PackStage(
+  { spec, pack, show, onTorn },
   ref,
 ) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -56,14 +60,31 @@ export const PackStage = forwardRef<PackStageApi, { spec: ArtSpec; onTorn: () =>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Pause the render loop while the stage is off screen.
+  // A new pack: seal it again.
+  const first = useRef(pack);
   useEffect(() => {
+    if (first.current === pack) return;
+    first.current = pack;
+    fired.current = false;
+    drag.current = null;
+    gl.current?.reset();
+    setFlat((f) => ({ ...f, p: 0, dir: 1, torn: false, down: false }));
+    setHint(true);
+  }, [pack]);
+
+  // Pause the render loop while the stage is hidden or off screen.
+  const seen = useRef(true);
+  useEffect(() => {
+    gl.current?.setActive(show && seen.current);
     const el = wrap.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => gl.current?.setActive(e.isIntersecting));
+    const io = new IntersectionObserver(([e]) => {
+      seen.current = e.isIntersecting;
+      gl.current?.setActive(show && seen.current);
+    });
     io.observe(el);
     return () => io.disconnect();
-  }, [mode]);
+  }, [mode, show]);
 
   const width = () => (mode === "gl" ? gl.current!.metrics().width : (wrap.current?.querySelector(".flatpack") as HTMLElement | null)?.offsetWidth ?? 200);
 
@@ -143,7 +164,8 @@ export const PackStage = forwardRef<PackStageApi, { spec: ArtSpec; onTorn: () =>
   return (
     <div
       ref={wrap}
-      className={`packstage ${mode}`}
+      className={`packstage ${mode} ${show ? "" : "hid"}`}
+      aria-hidden={!show}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
