@@ -287,7 +287,7 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
 
         {/* Kept in the page once a pack has been opened, hidden between packs (see PackStage). */}
         {stageOn && prefs.anim && (
-          <PackStage ref={stage} spec={spec} pack={packKey} show={phase === "pack" || phase === "emerge"} onTorn={onTorn} />
+          <PackStage ref={stage} spec={spec} pack={packKey} show={phase === "pack" || phase === "emerge"} live={busy} onTorn={onTorn} />
         )}
         {(phase === "pack" || phase === "emerge" || phase === "cards") && cur && (
           <div className="table">

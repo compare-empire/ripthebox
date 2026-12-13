@@ -12,11 +12,13 @@ export interface PackStageApi {
 /** The sealed pack, on top of the card stack. Drag across it (or press Tear) to rip the top off. WebGL when it can;
  *  a flat drawn pack when WebGL is missing.
  *
- *  It is mounted once and kept for the visit: `pack` counts the packs (a new number seals it again) and `show` says
- *  when it is on stage. Taking a WebGL canvas out of the page froze the tab for about a quarter of a second, right
- *  as the cards were revealed (measured live, 12 Dec 2026), so the canvas is hidden instead, its loop paused. */
-export const PackStage = forwardRef<PackStageApi, { spec: ArtSpec; pack: number; show: boolean; onTorn: () => void }>(function PackStage(
-  { spec, pack, show, onTorn },
+ *  It is mounted once and kept for the visit: `pack` counts the packs (a new number seals it again), `show` says when
+ *  it is on stage and `live` when its render loop should run. Measured on the live site (12-13 Dec 2026): the moment
+ *  the WebGL loop stops drawing, the tab gets no frame for about a quarter of a second, whether the canvas is removed,
+ *  hidden or left alone. So the loop runs on through the card reveal (the pack has dropped out of view by then) and is
+ *  stopped only once the opened pack has been laid out and nothing is moving. */
+export const PackStage = forwardRef<PackStageApi, { spec: ArtSpec; pack: number; show: boolean; live: boolean; onTorn: () => void }>(function PackStage(
+  { spec, pack, show, live, onTorn },
   ref,
 ) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -72,19 +74,25 @@ export const PackStage = forwardRef<PackStageApi, { spec: ArtSpec; pack: number;
     setHint(true);
   }, [pack]);
 
-  // Pause the render loop while the stage is hidden or off screen.
+  // The render loop: on while a pack is in play, off a little after (see above), and off while off screen.
   const seen = useRef(true);
+  const want = useRef(live);
   useEffect(() => {
-    gl.current?.setActive(show && seen.current);
+    want.current = live;
     const el = wrap.current;
     if (!el) return;
     const io = new IntersectionObserver(([e]) => {
       seen.current = e.isIntersecting;
-      gl.current?.setActive(show && seen.current);
+      gl.current?.setActive(want.current && seen.current);
     });
     io.observe(el);
-    return () => io.disconnect();
-  }, [mode, show]);
+    if (live) {
+      gl.current?.setActive(seen.current);
+      return () => io.disconnect();
+    }
+    const t = setTimeout(() => gl.current?.setActive(false), 1600);
+    return () => { clearTimeout(t); io.disconnect(); };
+  }, [mode, live]);
 
   const width = () => (mode === "gl" ? gl.current!.metrics().width : (wrap.current?.querySelector(".flatpack") as HTMLElement | null)?.offsetWidth ?? 200);
 
