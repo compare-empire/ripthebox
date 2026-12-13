@@ -72,3 +72,14 @@ pulls" jumped to double and rolled back; "Show all cards" pressed in that moment
   longer pays the 150-200 ms it takes to build the scene.
 - **Sound starts on the tap that opens a pack** (`sfx.prime`), not on the first crackle: starting the audio there froze the
   first tear for about 270 ms.
+
+## 2026-12-13: the reveal stutter was the render loop stopping, not the canvas leaving
+
+Checked on the live site after the 12 Dec release. The first-tear freeze is gone (sound starts on the open tap). The
+freeze as the cards appear was NOT fixed by keeping the canvas: it is still there with the canvas hidden, and with it left
+visible. Holding the pack's `requestAnimationFrame` loop by hand reproduces it exactly (one gap of about 267 ms, every
+time; a bare WebGL canvas that stops does not), so the cause is our three.js loop going quiet, whatever happens to the
+canvas. The loop now runs on through the card reveal (`PackStage` `live`; the pack has dropped out of view) and stops 1.6
+seconds after the opened pack is laid out, when nothing on the page is moving. The 12 Dec entry's explanation ("taking the
+canvas out of the page") was wrong; keeping one canvas for the visit stays, because the second pack opens without building
+the scene again.
