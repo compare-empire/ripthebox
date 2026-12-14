@@ -9,6 +9,8 @@ import { longDate } from "@/lib/format";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
+  // Bing Webmaster Tools ownership (the owner's Bing account), added 2026-12-14 so Bing and Copilot index the site.
+  verification: { other: { "msvalidate.01": "9E3EA64D3A88B952B09C8768AA04AECE" } },
   title: { default: "Rip the Box: open a virtual booster box with real prices", template: "%s | Rip the Box" },
   description: SITE.tagline,
   openGraph: { siteName: SITE.name, type: "website", locale: "en" },
