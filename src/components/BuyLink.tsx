@@ -7,6 +7,7 @@ import { track } from "@vercel/analytics";
 export function ClickTracker() {
   useEffect(() => {
     const on = (e: MouseEvent) => {
+      if (e.button !== (e.type === "auxclick" ? 1 : 0)) return;
       const a = (e.target as Element | null)?.closest?.("a[data-src]") as HTMLAnchorElement | null;
       if (!a) return;
       try {
@@ -14,7 +15,11 @@ export function ClickTracker() {
       } catch {}
     };
     document.addEventListener("click", on);
-    return () => document.removeEventListener("click", on);
+    document.addEventListener("auxclick", on);
+    return () => {
+      document.removeEventListener("click", on);
+      document.removeEventListener("auxclick", on);
+    };
   }, []);
   return null;
 }

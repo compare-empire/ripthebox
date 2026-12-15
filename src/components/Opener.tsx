@@ -215,13 +215,13 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
   }
 
   async function share() {
-    const url = `${window.location.origin}${window.location.pathname}?r=${seed}${P.key === "bundle" ? "&b=1" : ""}`;
+    const url = `${window.location.origin}${window.location.pathname}?r=${seed}${P.key === "bundle" ? "&b=1" : ""}&utm_source=share&utm_medium=replay`;
     const text = `I pulled ${usd0(real)} in cards worth $1+ from a virtual ${m.set} ${unit} that costs ${usd0(price)}. Your turn:`;
-    try { track("share", { set: m.slug }); } catch {}
+    const sent = () => { try { track("share", { set: m.slug }); } catch {} };
     try {
-      if (navigator.share) { await navigator.share({ text, url }); return; }
-    } catch { return; }
-    try { await navigator.clipboard.writeText(`${text} ${url}`); setCopied(true); } catch {}
+      if (navigator.share) { await navigator.share({ text, url }); sent(); return; }
+    } catch (e) { if ((e as Error)?.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); setCopied(true); sent(); } catch {}
   }
 
   const sub = (pl: string, id?: number) => subId(m.slug, pl, id);

@@ -211,3 +211,43 @@ table.rows{width:100%;border-collapse:collapse;max-width:640px}
 footer.foot{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:22px 0 40px}
 footer.foot a{color:var(--mut)}
 @media(max-width:600px){.facts{grid-template-columns:minmax(0,1fr)}.tally{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pulls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Shopping refresh: no extra requests or entrance delay. */
+:root { --ce-highlight: var(--acc); }
+:is(.home-hero) {
+  background-image: radial-gradient(ellipse at 92% 8%,color-mix(in srgb,var(--ce-highlight) 12%,transparent),transparent 58%),
+    repeating-radial-gradient(ellipse 400px 320px at 105% 8%,transparent 0 22px,color-mix(in srgb,var(--ce-highlight) 7%,transparent) 23px,transparent 24px 31px);
+}
+:is(.setcard) {
+  border-radius: 15px !important;
+  box-shadow: 0 2px 3px rgb(0 0 0 / .03),0 7px 20px -15px rgb(0 0 0 / .23) !important;
+}
+:is(header,main) :is(input[type=search],form[role=search] input[type=text]):focus-visible {
+  outline: 2px solid var(--ce-highlight) !important;
+  outline-offset: 2px !important;
+}
+:is(.setcard,.btn,a[data-src]):focus-visible {
+  outline: 2px solid var(--ce-highlight);
+  outline-offset: 3px;
+}
+:is(.price,.pc-price,.or-price,.pb-price,.num,td.tabular-nums) { font-variant-numeric: tabular-nums; }
+:is([data-offer-row],tr:has(a[data-src]),[data-r]):focus-within { box-shadow: inset 3px 0 var(--ce-highlight); }
+@media (hover:hover) and (pointer:fine) {
+  :is(.setcard):hover {
+    border-color: color-mix(in srgb,var(--ce-highlight) 55%,transparent) !important;
+    box-shadow: 0 10px 24px -13px color-mix(in srgb,var(--ce-highlight) 42%,transparent) !important;
+  }
+  :is([data-offer-row],tr:has(a[data-src]),[data-r]):hover { box-shadow: inset 3px 0 var(--ce-highlight); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(.setcard,.btn,a[data-src],header input[type=search]) {
+    transition: border-color .17s ease, box-shadow .2s ease, background-color .17s ease, translate .2s ease, scale .15s ease;
+  }
+  :is(.btn,a[data-src]):active { scale: .975; }
+  @media (hover:hover) and (pointer:fine) {
+    :is(.setcard):hover { translate: 0 -2px; }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(.setcard,.btn,a[data-src]) { transition: none !important; }
+}
