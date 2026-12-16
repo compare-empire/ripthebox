@@ -45,6 +45,8 @@ p{margin:0 0 12px;max-width:72ch}
 @media (min-width:860px){.home-hero{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 .herofan{position:relative;height:220px;display:flex;justify-content:center;align-items:center}
 .herofan .mini{position:absolute;width:118px;transform:translateX(calc(var(--i)*70px)) rotate(calc(var(--i)*9deg)) translateY(calc(var(--i)*var(--i)*8px));box-shadow:0 24px 40px -14px #000d}
+/* Phones (design pass 2026-12-16): the decorative fan pushed the first box below the first screen; every set card shows its own pack. */
+@media (max-width:599.98px){.herofan{display:none}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
 .chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
 .chip small{color:var(--mut);font-family:ui-monospace,monospace;margin-left:4px}.chip:hover{border-color:var(--acc)}
