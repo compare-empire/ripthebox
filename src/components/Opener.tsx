@@ -279,7 +279,7 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
       )}
       <div className={`theatre ph-${phase}`}>
         {phase === "idle" && (
-          <button className="sealed" onClick={openNext} aria-label={`Open a ${m.set} pack`}>
+          <button className="sealed" onClick={openNext} aria-label={`Open ${/^[aeiou]/i.test(m.set) ? "an" : "a"} ${m.set} pack`}>
             <span className="mini" aria-hidden><i /><b>{m.set}</b></span>
             <span className="go">Open a pack</span>
           </button>
