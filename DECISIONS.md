@@ -83,3 +83,13 @@ canvas. The loop now runs on through the card reveal (`PackStage` `live`; the pa
 seconds after the opened pack is laid out, when nothing on the page is moving. The 12 Dec entry's explanation ("taking the
 canvas out of the page") was wrong; keeping one canvas for the visit stays, because the second pack opens without building
 the scene again.
+
+## 2026-12-16: the takeover pop-up
+
+Owner, 16 Dec: "All sites should have popups", by the programmes each site has (here TCGplayer and eBay), "deploy these urgently".
+The shared kit (`lib/takeover-kit.ts`, `components/TakeoverKit.tsx`, the same files on every Compare Empire site; DexCompare's
+11-16 Dec rules: every page, 5 s close lock, once more 45 s after a close, at most 12 a visit, never while typing, never Amazon)
+through `components/SiteTakeover.tsx`, 16 Dec to 16 Jan 2027. No Tailwind here, so the kit's classes are `app/takeover-kit.css`,
+scoped to `[data-tko-scope]`. Products from the static `/takeover.json` (every live set's box and pack); each browser gets TCGplayer
+(market price US$, sub id `rtb-<market>-takeover-tcg`) or eBay (a tagged search, `rtb-<market>-takeover-ebay`), 50/50. Still a game,
+not gambling: the pop-up sells nothing of ours. Off: `SITE_TAKEOVER_ON = false`.
