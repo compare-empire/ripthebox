@@ -35,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <nav aria-label="Site">
               <Link href="/" prefetch={false}>Boxes</Link>
+              <Link href="/guides" prefetch={false}>Guides</Link>
               <Link href="/about" prefetch={false}>How it works</Link>
             </nav>
           </div>
