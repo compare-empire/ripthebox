@@ -2,6 +2,7 @@
 // pull value (cards of US$1+, TCGplayer market, before fees) against today's box price, and the chance a box beats its price in
 // 4,000 simulated boxes. Static, computed at build; no figure typed in.
 import { boxPrice, liveSets, type LiveSet } from "./data";
+import { cardImageLg } from "./format";
 import { BULK_CENTS, beatRate, packEv } from "./model";
 
 export interface Guide { slug: string; title: string; description: string; date: string; cover: string; alt: string }
@@ -24,6 +25,25 @@ export const GUIDES: Guide[] = [
     alt: "Pokémon booster box vs booster bundle: price per pack set by set",
   },
 ];
+
+/**
+ * The real product photos for a guide's index thumbnail (owner, 2026-12-17: thumbnails show the actual products): TCGplayer's own
+ * photos of boxes we can open, one per game for the "which box" guide, Pokémon boxes for the box-vs-bundle guide. Hotlinked.
+ */
+export function guidePhotos(slug: string): string[] {
+  const rows = liveSets();
+  const pick = slug === "pokemon-booster-box-vs-booster-bundle" ? rows.filter((r) => r.m.game === "Pokémon") : rows;
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const r of pick) {
+    const key = slug === "pokemon-booster-box-vs-booster-bundle" ? r.m.slug : r.m.game;
+    if (seen.has(key) || !r.m.box.id) continue;
+    seen.add(key);
+    out.push(cardImageLg(r.m.box.id));
+    if (out.length === 3) break;
+  }
+  return out;
+}
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);
 
