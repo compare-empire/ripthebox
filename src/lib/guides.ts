@@ -1,0 +1,57 @@
+// Guides (owner, 2026-12-17: guides on every site). Two buyer questions answered from the same files the box pages read: average
+// pull value (cards of US$1+, TCGplayer market, before fees) against today's box price, and the chance a box beats its price in
+// 4,000 simulated boxes. Static, computed at build; no figure typed in.
+import { boxPrice, liveSets, type LiveSet } from "./data";
+import { BULK_CENTS, beatRate, packEv } from "./model";
+
+export interface Guide { slug: string; title: string; description: string; date: string; cover: string; alt: string }
+
+export const GUIDES: Guide[] = [
+  {
+    slug: "which-booster-box-is-worth-opening",
+    title: "Which booster box is worth opening? Average pull value vs price, every set",
+    description: "For every box we can open, what its cards are worth on average against what the box costs today, and how often a box beats its price. Pokémon, Riftbound, Lorcana and Magic.",
+    date: "2026-12-17",
+    cover: "/guides/which-booster-box-is-worth-opening.jpg",
+    alt: "Which booster box is worth opening: average pull value against box price for every set",
+  },
+  {
+    slug: "pokemon-booster-box-vs-booster-bundle",
+    title: "Pokémon booster box vs booster bundle: which is cheaper per pack?",
+    description: "A booster box has 36 packs and a booster bundle 6. What a pack costs in each today, set by set, and when the bundle is the better buy.",
+    date: "2026-12-17",
+    cover: "/guides/pokemon-booster-box-vs-booster-bundle.jpg",
+    alt: "Pokémon booster box vs booster bundle: price per pack set by set",
+  },
+];
+
+export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);
+
+export interface BoxRow { s: LiveSet; price: number; ev: number; ratio: number; beat: number; unit: string }
+
+export function boxRows(): BoxRow[] {
+  return liveSets()
+    .map((s) => {
+      const price = boxPrice(s);
+      if (!price) return null;
+      const ev = packEv(s.m, s.d, BULK_CENTS) * s.m.box.packs;
+      return { s, price, ev, ratio: ev / price, beat: beatRate(s.m, s.d, price, 4000, 7, BULK_CENTS), unit: s.m.box.name.includes("Bundle") ? "bundle" : "box" };
+    })
+    .filter((x): x is BoxRow => !!x)
+    .sort((a, b) => b.ratio - a.ratio);
+}
+
+export interface BundleRow { s: LiveSet; boxPrice: number; boxPacks: number; bundlePrice: number; bundlePacks: number; boxPer: number; bundlePer: number; packEv: number }
+
+export function bundleRows(): BundleRow[] {
+  return liveSets()
+    .filter((s) => s.m.game === "Pokémon" && s.d.bundle && !s.m.box.name.includes("Bundle"))
+    .map((s) => {
+      const bp = boxPrice(s);
+      const b = s.d.bundle!;
+      const up = b.cheapest?.cents ?? b.market;
+      if (!bp || !up) return null;
+      return { s, boxPrice: bp, boxPacks: s.m.box.packs, bundlePrice: up, bundlePacks: b.packs, boxPer: bp / s.m.box.packs, bundlePer: up / b.packs, packEv: packEv(s.m, s.d, BULK_CENTS) };
+    })
+    .filter((x): x is BundleRow => !!x);
+}
