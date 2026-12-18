@@ -19,6 +19,12 @@ export const metadata: Metadata = {
 };
 
 // Vercel Analytics drops events sent before its script makes window.va; this queue keeps them (A/B kit lesson, 7 Dec).
+// Who runs the site, for search engines and AI answer engines (AEO review, 2026-12-18): Organization + WebSite on every page.
+const SITE_LD = [
+  { "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url, email: SITE.email, contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: SITE.email, url: `${SITE.url}/contact` } },
+  { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE.url}/#site`, name: SITE.name, url: SITE.url, description: SITE.tagline, publisher: { "@id": `${SITE.url}/#org` } },
+];
+
 const VA_QUEUE = "window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -26,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <head>
         <script dangerouslySetInnerHTML={{ __html: VA_QUEUE }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD).replace(/</g, "\\u003c") }} />
       </head>
       <body>
         <header className="top">
@@ -46,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>
               Card prices are TCGplayer&apos;s market prices, box prices the cheapest in-stock US seller, checked {longDate(checkedDate())}. A
               virtual pack is a game: real boxes can do better or worse. Some links are affiliate links; we may earn a commission, and it
-              never changes a price or an order. <Link href="/about" prefetch={false}>Pull rates and sources</Link>.
+              never changes a price or an order. <Link href="/about" prefetch={false}>Pull rates and sources</Link>. <Link href="/contact" prefetch={false}>Contact</Link>.
             </p>
             <p>Card names and images belong to their publishers. This site is not affiliated with any of them.</p>
           </div>

@@ -43,7 +43,7 @@ function Head({ g }: { g: Guide }) {
 
 function Faq({ g, faq }: { g: Guide; faq: { q: string; a: string }[] }) {
   const ld = [
-    { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, datePublished: g.date, image: guidePhotos(g.slug), mainEntityOfPage: `${SITE.url}/guides/${g.slug}` },
+    { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, datePublished: g.date, author: { "@type": "Organization", name: SITE.name, url: SITE.url }, publisher: { "@type": "Organization", name: SITE.name, url: SITE.url }, image: guidePhotos(g.slug), mainEntityOfPage: `${SITE.url}/guides/${g.slug}` },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
   ];
   return (
