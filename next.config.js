@@ -7,4 +7,12 @@ module.exports = {
   poweredByHeader: false,
   trailingSlash: false,
   images: { unoptimized: true },
+  async redirects() {
+    return [
+      // The Vercel project alias ripthebox.vercel.app 308s to https://ripthebox.com (AEO audit, 2026-12-18: it served the whole
+      // site as a duplicate host). Only the project's own alias: deployment URLs keep serving, and /api/* is never redirected.
+      { source: "/", has: [{ type: "host", value: "ripthebox\\.vercel\\.app" }], destination: "https://ripthebox.com/", permanent: true },
+      { source: "/:path((?!api/).+)", has: [{ type: "host", value: "ripthebox\\.vercel\\.app" }], destination: "https://ripthebox.com/:path", permanent: true },
+    ];
+  },
 };
