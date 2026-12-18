@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PACKS } from "../src/content/packs";
 import { missingPools } from "../src/lib/model";
+import { caseCount } from "../src/lib/sealed-rank";
 import type { CardRow, PackModel, PoolDef, SealedPrice, SetData } from "../src/lib/types";
 
 const SINGLES = path.resolve(process.env.SINGLES_DIR || "../tcgsinglesdb", "data/cards");
@@ -18,7 +19,7 @@ const today = new Date().toISOString().slice(0, 10);
 const readJson = <T>(f: string): T => JSON.parse(fs.readFileSync(f, "utf8")) as T;
 
 interface SCard { id: number; n: string; no?: string; r?: string; p?: Record<string, number> }
-interface SrcProduct { id: number; name: string; image?: string | null; tcgUrl?: string | null }
+interface SrcProduct { id: number; name: string; image?: string | null; tcgUrl?: string | null; setId?: number; sealedType?: string | null }
 interface SrcStore { key: string; name: string; base: string; market: string }
 type Tuple = [string, number, number, string, string?, (number | null)?, string?];
 
@@ -86,6 +87,14 @@ for (const m of PACKS) {
   if (m.bundle) {
     const b = sealed(m.tcgSetId, m.bundle.id);
     data.bundle = b ? { ...b, packs: m.bundle.packs } : null;
+  }
+  // Boxes and cases (owner, 2026-12-18): the box's own case, by TCGplayer id from TCG Prices' catalogue: same TCGplayer set,
+  // type Case, named exactly "<box name> Case" (TCGplayer's own naming; every set on 18 Dec had exactly one). None, or two, = no case.
+  const boxName = PRODUCT.get(m.box.id)?.name.trim().toLowerCase();
+  const cases = catalog.products.filter((p) => p.setId === m.tcgSetId && p.sealedType === "Case" && p.name.trim().toLowerCase() === `${boxName} case`);
+  if (cases.length === 1) {
+    const c = sealed(m.tcgSetId, cases[0].id);
+    if (c && (c.cheapest || c.market)) data.case = { ...c, boxes: caseCount(c.name) };
   }
   const miss = missingPools(m, data);
   if (miss.length) { console.warn(`${m.slug}: no priced cards in ${miss.join(", ")}, skipped`); continue; }

@@ -47,5 +47,8 @@ export interface SetData {
   box: SealedPrice & { packs: number };
   pack: SealedPrice | null;
   bundle?: (SealedPrice & { packs: number }) | null;
+  /** The same set's case of this box (TCG Prices' catalogue: same TCGplayer set, type Case, named exactly "<box name> Case").
+   *  `boxes` only when the case's own title states the count (lib/sealed-rank.ts caseCount), never guessed. */
+  case?: (SealedPrice & { boxes: number | null }) | null;
   pools: Record<string, CardRow[]>;
 }
