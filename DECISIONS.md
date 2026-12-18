@@ -93,3 +93,12 @@ through `components/SiteTakeover.tsx`, 16 Dec to 16 Jan 2027. No Tailwind here, 
 scoped to `[data-tko-scope]`. Products from the static `/takeover.json` (every live set's box and pack); each browser gets TCGplayer
 (market price US$, sub id `rtb-<market>-takeover-tcg`) or eBay (a tagged search, `rtb-<market>-takeover-ebay`), 50/50. Still a game,
 not gambling: the pop-up sells nothing of ours. Off: `SITE_TAKEOVER_ON = false`.
+
+## 2026-12-18: The case beside the box (owner: "boxes and cases everywhere")
+
+Owner, 2026-12-18: "yes we need boxes and cases everywhere please" (plan `/mnt/project-files/strategy/boxes-cases-plan-2026-12-18.md`, W8).
+Each set page shows "A whole case today" next to the cheapest box and a "Rip a whole case" line (TCGplayer through Impact, a tagged eBay
+search labelled Ad). The case is found in TCG Prices' catalogue by TCGplayer id: same TCGplayer set, type Case, named exactly
+"<box name> Case" (TCGplayer's own naming; all 13 sets had exactly one on 18 Dec); none or two means no case. Its price follows the
+box's rules (cheapest in-stock US seller, else TCGplayer market, never eBay). A per-box figure shows only when the case's own title
+states how many boxes it holds (`src/lib/sealed-rank.ts` `caseCount`, a byte copy of the network's shared file); no count is ever guessed.

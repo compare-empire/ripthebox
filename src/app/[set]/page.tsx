@@ -43,6 +43,12 @@ export default function SetPage({ params }: { params: { set: string } }) {
     products.push({ key: "bundle", name: d.bundle.name, packs: d.bundle.packs, price: bp, buyHref: tcgplayerUrl(d.bundle.tcgUrl, sub("bundle", d.bundle.id)), unit: "bundle" });
   }
   const ebay = ebaySearchUrl(`${m.game} ${m.box.name}`, "US", sub("ebay-box"));
+  // Boxes and cases (owner, 2026-12-18): the same set's case beside the box, a per-box figure only when its title states the count.
+  const kase = d.case ?? null;
+  const casePrice = kase ? kase.cheapest?.cents ?? kase.market : null;
+  const perBox = kase?.boxes && casePrice ? Math.round(casePrice / kase.boxes) : null;
+  const tcgCase = kase ? tcgplayerUrl(kase.tcgUrl, sub("case", kase.id)) : null;
+  const ebayCase = kase ? ebaySearchUrl(`${m.game} ${kase.name}`, "US", sub("ebay-case")) : null;
 
   // Rarity odds per pack: the chance a pack holds at least one card from each pool.
   const chance = poolOdds(m);
@@ -73,6 +79,9 @@ export default function SetPage({ params }: { params: { set: string } }) {
       <div className="facts">
         <div><span>Average pulls per {unit}, cards $1+</span><b>{usd0(boxEv)}</b><small>{usd0(boxAll)} counting bulk</small></div>
         <div><span>Cheapest {unit} today</span><b>{usd0(price)}</b></div>
+        {casePrice != null && (
+          <div><span>A whole case today</span><b>{usd0(casePrice)}</b>{perBox != null && <small>{usd0(perBox)} per {unit}</small>}</div>
+        )}
         <div><span>{unit === "box" ? "Boxes" : "Bundles"} that pull more than that</span><b>{Math.round(beat * 100)}%</b></div>
       </div>
       <p>
@@ -109,6 +118,18 @@ export default function SetPage({ params }: { params: { set: string } }) {
         </tbody>
       </table>
       <p className="muted small">{d.box.sellers} US sellers had it in stock on {longDate(d.checked)}. Prices change; check the seller&apos;s page.</p>
+      {kase && tcgCase && (
+        <p className="small" data-place="rtb-case">
+          Rip a whole case: {kase.name}{casePrice != null ? `, ${kase.cheapest ? "from" : "market"} ${usd(casePrice)}` : ""}{" "}
+          <BuyLink href={tcgCase} source="tcgplayer" market="US" placement="case-tcgplayer" paid>on TCGplayer</BuyLink>
+          {ebayCase && (
+            <>
+              {" or "}
+              <BuyLink href={ebayCase} source="ebay" market="US" placement="case-ebay" paid>search eBay</BuyLink> <small className="muted">Ad</small>
+            </>
+          )}
+        </p>
+      )}
 
       <h2>{m.set} chase cards</h2>
       <ul className="chase">
