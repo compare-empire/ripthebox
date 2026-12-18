@@ -19,6 +19,13 @@ see the average box value against the cheapest box today. Built 2026-12-11 on TC
 - Links: TCGplayer through Impact, eBay through EPN campaign 5339155912, sub id prefix `rtb-` (`src/lib/affiliate.ts`).
   At most ONE link to another Compare Empire site, in the footer.
 
+## Guide thumbnails: a real product photo, always (owner, 2026-12-18)
+
+"Make sure all the guides we output have an image thumbnail of an actual product or card or item ... a requirement for any guide
+or blog we write in the future." A guide's index thumbnail, header picture, JSON-LD image and link preview are TCGplayer's own
+photos of the boxes it is about (`guidePhotos`, `guideSharePhoto` in `src/lib/guides.ts`, hotlinked). Never a drawn text-only cover,
+a generic illustration or AI art. `tests/guide-photos.test.ts`.
+
 ## Deploys are gated: never add `[deploy]` to a commit subject
 
 Production builds only a commit whose SUBJECT carries `[deploy]` (`scripts/vercel-ignore-build.sh`). The daily data commit
