@@ -5,7 +5,7 @@ import { boxPrice, liveSets, type LiveSet } from "./data";
 import { cardImageLg } from "./format";
 import { BULK_CENTS, beatRate, packEv } from "./model";
 
-export interface Guide { slug: string; title: string; description: string; date: string; cover: string; alt: string }
+export interface Guide { slug: string; title: string; description: string; date: string; alt: string }
 
 export const GUIDES: Guide[] = [
   {
@@ -13,7 +13,6 @@ export const GUIDES: Guide[] = [
     title: "Which booster box is worth opening? Average pull value vs price, every set",
     description: "For every box we can open, what its cards are worth on average against what the box costs today, and how often a box beats its price. Pokémon, Riftbound, Lorcana and Magic.",
     date: "2026-12-17",
-    cover: "/guides/which-booster-box-is-worth-opening.jpg",
     alt: "Which booster box is worth opening: average pull value against box price for every set",
   },
   {
@@ -21,7 +20,6 @@ export const GUIDES: Guide[] = [
     title: "Pokémon booster box vs booster bundle: which is cheaper per pack?",
     description: "A booster box has 36 packs and a booster bundle 6. What a pack costs in each today, set by set, and when the bundle is the better buy.",
     date: "2026-12-17",
-    cover: "/guides/pokemon-booster-box-vs-booster-bundle.jpg",
     alt: "Pokémon booster box vs booster bundle: price per pack set by set",
   },
 ];
@@ -43,6 +41,13 @@ export function guidePhotos(slug: string): string[] {
     if (out.length === 3) break;
   }
   return out;
+}
+
+/** A guide's link preview and header picture: its first product photo at TCGplayer's 1000px size (owner, 2026-12-18: a real
+ *  product photo on every guide, never a drawn cover). */
+export function guideSharePhoto(slug: string): string | null {
+  const first = guidePhotos(slug)[0];
+  return first ? first.replace(/_400w\.jpg$/, "_in_1000x1000.jpg") : null;
 }
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);

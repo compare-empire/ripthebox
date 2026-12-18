@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { bundleRows, boxRows, GUIDES, guideBySlug, type Guide } from "@/lib/guides";
+import { bundleRows, boxRows, GUIDES, guideBySlug, guidePhotos, guideSharePhoto, type Guide } from "@/lib/guides";
 import { checkedDate } from "@/lib/data";
 import { longDate, usd, usd0 } from "@/lib/format";
 import { SITE } from "@/lib/site";
@@ -14,12 +14,13 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const g = guideBySlug(params.slug);
   if (!g) return {};
+  const photo = guideSharePhoto(g.slug);
   return {
     title: g.title,
     description: g.description,
     alternates: { canonical: `/guides/${g.slug}` },
-    openGraph: { siteName: SITE.name, type: "article", title: g.title, description: g.description, url: `/guides/${g.slug}`, images: [{ url: g.cover, width: 1200, height: 630, alt: g.alt }] },
-    twitter: { card: "summary_large_image", images: [g.cover] },
+    openGraph: { siteName: SITE.name, type: "article", title: g.title, description: g.description, url: `/guides/${g.slug}`, images: photo ? [{ url: photo, alt: g.alt }] : [] },
+    twitter: { card: "summary_large_image", images: photo ? [photo] : [] },
   };
 }
 
@@ -30,14 +31,19 @@ function Head({ g }: { g: Guide }) {
         <Link href="/guides" prefetch={false}>Guides</Link> · prices checked {longDate(checkedDate())}
       </p>
       <h1>{g.title}</h1>
-      <img src={g.cover} alt={g.alt} width={1200} height={630} style={{ width: "100%", height: "auto", borderRadius: 12, margin: "6px 0 14px" }} />
+      {/* The boxes the guide is about, photographed (owner, 2026-12-18: a real product photo, never a drawn cover). */}
+      <span style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "center", aspectRatio: "1200/630", padding: 10, margin: "6px 0 14px", borderRadius: 12, background: "#fff", border: "1px solid rgba(0,0,0,.08)" }}>
+        {guidePhotos(g.slug).map((src, i) => (
+          <img key={src} src={src} alt={i === 0 ? g.alt : ""} style={{ flex: "1 1 0", minWidth: 0, height: "100%", objectFit: "contain" }} />
+        ))}
+      </span>
     </>
   );
 }
 
 function Faq({ g, faq }: { g: Guide; faq: { q: string; a: string }[] }) {
   const ld = [
-    { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, datePublished: g.date, image: `${SITE.url}${g.cover}`, mainEntityOfPage: `${SITE.url}/guides/${g.slug}` },
+    { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, datePublished: g.date, image: guidePhotos(g.slug), mainEntityOfPage: `${SITE.url}/guides/${g.slug}` },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
   ];
   return (
