@@ -1,4 +1,5 @@
 "use client";
+import { POPUPS_ON } from "@/lib/traffic-gate";
 // Rip the Box's takeover pop-up (owner, 2026-12-16: "All sites should have popups", by the programmes each site has: here TCGplayer
 // and eBay). The rules are lib/takeover-kit.ts, shared with the other sites; no Tailwind here, so the kit's classes come from
 // app/takeover-kit.css, scoped to [data-tko-scope]. Each browser gets TCGplayer or eBay, 50/50, kept.
@@ -8,7 +9,7 @@ import { TakeoverKit, type KitConfig, type KitTile } from "./TakeoverKit";
 import { ebaySearchUrl, subId, tcgplayerUrl, type Market } from "@/lib/affiliate";
 import type { KitStore } from "@/lib/takeover-kit";
 
-export const SITE_TAKEOVER_ON = true;
+export const SITE_TAKEOVER_ON = (true) && POPUPS_ON; // traffic gate (owner, 19 Dec 2026)
 
 interface Item {
   id: number;
