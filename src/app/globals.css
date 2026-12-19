@@ -253,3 +253,14 @@ footer.foot a{color:var(--mut)}
 @media (prefers-reduced-motion:reduce) {
   :is(.setcard,.btn,a[data-src]) { transition: none !important; }
 }
+
+/* Accounts and Premium (2026-12-19): the header link and the account page. */
+.acct-link{font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--acc);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.acct-link:hover{background:var(--acc);color:#fff}
+.acct-form{display:grid;gap:10px;max-width:420px;margin:16px 0}
+.acct-form input{background:var(--panel,#fff);color:var(--ink);min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);font:16px system-ui,sans-serif}
+.acct-plans{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.acct-plans .acct-note{flex-basis:100%}
+.acct-note{font-size:13px;opacity:.75;margin:0}
+.acct-ok{color:#15803d;margin:0}.acct-err{color:#b91c1c;margin:0}
+.acct-tools{display:inline-flex;align-items:center;gap:10px}
