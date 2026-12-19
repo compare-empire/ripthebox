@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/react";
 import { ClickTracker } from "@/components/BuyLink";
+import { AccountHeaderLink, NoPopupsForPremium } from "@/components/Premium";
 import { SiteTakeover } from "@/components/SiteTakeover";
 import { SITE } from "@/lib/site";
 import { checkedDate } from "@/lib/data";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/" prefetch={false}>Boxes</Link>
               <Link href="/guides" prefetch={false}>Guides</Link>
               <Link href="/about" prefetch={false}>How it works</Link>
+              <AccountHeaderLink />
             </nav>
           </div>
         </header>
@@ -61,7 +63,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ClickTracker />
         <Analytics />
         {/* The takeover pop-up (owner, 2026-12-16): browser only (SiteTakeover.tsx, lib/takeover-kit.ts). */}
-        <SiteTakeover />
+        <NoPopupsForPremium>
+          <SiteTakeover />
+        </NoPopupsForPremium>
       </body>
     </html>
   );
