@@ -53,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>
               Card prices are TCGplayer&apos;s market prices, box prices the cheapest in-stock US seller, checked {longDate(checkedDate())}. A
               virtual pack is a game: real boxes can do better or worse. Some links are affiliate links; we may earn a commission, and it
-              never changes a price or an order. <Link href="/about" prefetch={false}>Pull rates and sources</Link>. <Link href="/contact" prefetch={false}>Contact</Link>.
+              never changes a price or an order. <Link href="/about" prefetch={false}>Pull rates and sources</Link>. <Link href="/contact" prefetch={false}>Contact</Link>. <a href="https://riftcompare.com/giveaway" rel="nofollow noopener">Giveaways</a>.
             </p>
             <p>Card names and images belong to their publishers. This site is not affiliated with any of them.</p>
           </div>
