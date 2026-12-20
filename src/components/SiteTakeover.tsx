@@ -9,7 +9,7 @@ import { TakeoverKit, type KitConfig, type KitTile } from "./TakeoverKit";
 import { ebaySearchUrl, subId, tcgplayerUrl, type Market } from "@/lib/affiliate";
 import type { KitStore } from "@/lib/takeover-kit";
 
-export const SITE_TAKEOVER_ON = (true) && POPUPS_ON; // traffic gate (owner, 19 Dec 2026)
+export const SITE_TAKEOVER_ON = (false) && POPUPS_ON; // traffic gate (owner, 19 Dec 2026); OFF (owner, 2026-12-20: pop-ups hurt the sites; reversible)
 
 interface Item {
   id: number;
