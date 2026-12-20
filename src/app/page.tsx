@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
+import { GUIDES, guidePhotos } from "@/lib/guides";
 import { boxPrice, liveSets } from "@/lib/data";
 import { BULK_CENTS, packEv } from "@/lib/model";
 import { lookVars } from "@/lib/look";
@@ -34,8 +36,9 @@ export default function Home() {
           ))}
         </div>
       </section>
-      {games.map((g) => (
-        <section key={g} id={slug(g)} className="game">
+      {games.map((g, gi) => (
+        <Fragment key={g}>
+        <section id={slug(g)} className="game">
           <h2>{g}</h2>
           <ul className="sets">
             {sets.filter((s) => s.m.game === g).map((s) => {
@@ -64,6 +67,29 @@ export default function Home() {
             })}
           </ul>
         </section>
+        {/* The guides right after the first game's boxes (owner, 2026-12-20: "blogs and guides are our biggest lever to get
+            visitors ... I see a lot of sites putting it on the homepage"), each with its real box photos. */}
+        {gi === 0 && (
+          <section className="game" aria-labelledby="home-guides">
+            <h2 id="home-guides">Guides</h2>
+            <ul className="chase" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))" }}>
+              {GUIDES.map((gd) => (
+                <li key={gd.slug}>
+                  <Link href={`/guides/${gd.slug}`} prefetch={false}>
+                    <span style={{ display: "flex", gap: 6, alignItems: "center", justifyContent: "center", aspectRatio: "1200/630", overflow: "hidden", padding: 8, borderRadius: 8, background: "#fff", border: "1px solid rgba(0,0,0,.08)" }}>
+                      {guidePhotos(gd.slug).map((src, i) => (
+                        <img key={src} src={src} alt={i === 0 ? gd.alt : ""} loading="lazy" style={{ flex: "1 1 0", minWidth: 0, height: "100%", objectFit: "contain" }} />
+                      ))}
+                    </span>
+                    <b>{gd.title}</b>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="small"><Link href="/guides" prefetch={false}>All guides →</Link></p>
+          </section>
+        )}
+        </Fragment>
       ))}
       <p className="muted">
         More sets come as soon as their pull rates are published. We only build a pack from the publisher&apos;s own rates or a named
