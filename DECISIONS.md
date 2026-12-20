@@ -135,3 +135,8 @@ flagship sites ... can have those pop-up ads." Flagships (RiftCompare, DexCompar
   `&& ADS_ON`, every pop-up switch `&& POPUPS_ON` (`tests/traffic-gate.test.ts`). The gate only turns things off: a switch that
   is false stays false. Paid price rows, buy buttons and Premium are not ads here and are never gated.
 - The site switches on by itself at the first build after it crosses a line. Never hand-edit the JSON to force ads on.
+
+## Guides on the home page (owner, 2026-12-20)
+
+Bill: "blogs and guides are our biggest lever to get visitors ... I see a lot of sites putting it on the homepage." The home page
+had no guides. Both guides now show as photo cards (their TCGplayer box photos, `guidePhotos`) right after the first game's boxes.

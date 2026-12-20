@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync as readFile } from "node:fs";
 import { GUIDES, guidePhotos } from "../src/lib/guides";
 
 test("guide thumbnails are real TCGplayer product photos", () => {
@@ -19,4 +20,11 @@ test("each guide's link preview is its first box photo at 1000px; no drawn cover
   assert.match(page, /const photo = guideSharePhoto\(g\.slug\)/);
   assert.doesNotMatch(page + readFileSync(new URL("../src/app/guides/page.tsx", import.meta.url), "utf8"), /g\.cover/);
   assert.equal(existsSync(new URL("../public/guides", import.meta.url)), false);
+});
+
+// Owner, 2026-12-20: guides are the biggest visitor lever; the home page shows them right after the first game's boxes.
+test("the home page shows the guides with their box photos after the first game", () => {
+  const home = readFile(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+  assert.match(home, /gi === 0 && \(/);
+  assert.match(home, /guidePhotos\(gd\.slug\)/);
 });
