@@ -161,3 +161,8 @@ The site had nothing to come back for: a visitor ripped a box once and left. `/d
 - Opened with the same `Opener`, given one `fixed` pack. Events: `rip` kind `daily`, `daily_done`, `share` set `daily`.
 - **Phones:** a set is one row, not one screen; set pages no longer scroll sideways (the pull-rate table was 66px too wide); the guide
   tables show every column; pack titles are sized by their longest word, so "CELEBRATION" is never cut; the header is one line.
+
+## 2026-12-22: Released the same day, on the owner's yes
+
+The owner asked for one urgent release of everything merged on 22 December ("When all pending tasks are done do an urgent deploys of all
+these changes"), rather than waiting for the next scheduled build. This entry is that release; no code changes with it.
