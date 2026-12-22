@@ -42,9 +42,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <i aria-hidden />Rip the Box
             </Link>
             <nav aria-label="Site">
-              <Link href="/" prefetch={false}>Boxes</Link>
+              <Link href="/" prefetch={false} className="wide">Boxes</Link>
+              <Link href="/daily" prefetch={false}>Daily pack</Link>
               <Link href="/guides" prefetch={false}>Guides</Link>
-              <Link href="/about" prefetch={false}>How it works</Link>
+              <Link href="/about" prefetch={false} className="wide">How it works</Link>
               <AccountHeaderLink />
             </nav>
           </div>

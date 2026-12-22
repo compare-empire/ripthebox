@@ -147,7 +147,7 @@ export default function SetPage({ params }: { params: { set: string } }) {
       </ul>
 
       <h2>{m.set} pull rates</h2>
-      <table className="rows">
+      <table className="rows dense">
         <thead><tr><th>Rarity</th><th className="n">Chance per pack</th><th className="n">Average card</th></tr></thead>
         <tbody>
           {pools.map(([k, w]) => (

@@ -2,6 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PACKS } from "@/content/packs";
+import type { DailySet } from "./daily";
+import { lookOf } from "./look";
 import { missingPools, packEv } from "./model";
 import type { CardRow, PackModel, SetData } from "./types";
 
@@ -43,4 +45,12 @@ export function boxPrice(s: LiveSet): number | null {
 
 export function checkedDate(): string {
   return liveSets().map((s) => s.d.checked).sort().pop() ?? "";
+}
+
+/** The sets the daily pack rotates through (lib/daily.ts). */
+export function dailySets(): DailySet[] {
+  return liveSets().map(({ m }) => {
+    const [a, b] = lookOf(m);
+    return { slug: m.slug, game: m.game, set: m.set, a, b };
+  });
 }

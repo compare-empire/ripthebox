@@ -79,7 +79,7 @@ function WorthOpening({ g }: { g: Guide }) {
       <h2>Every set, best value first</h2>
       <p className="muted small">Average pull value counts cards of US$1 or more at TCGplayer market, before fees. &ldquo;Beats its price&rdquo; is the share of 4,000 virtual boxes whose cards were worth more than the box.</p>
       <div style={{ overflowX: "auto" }}>
-        <table className="rows" style={{ maxWidth: 860 }}>
+        <table className="rows dense" style={{ maxWidth: 860 }}>
           <thead>
             <tr>
               <th>Box</th>
@@ -136,7 +136,7 @@ function BoxVsBundle({ g }: { g: Guide }) {
       <h2>Price per pack, set by set</h2>
       <p className="muted small">Cheapest in-stock US price of each product (TCGplayer market where none is in stock), divided by its packs. &ldquo;Pack value&rdquo; is the average worth of a pack&apos;s US$1+ cards, before fees.</p>
       <div style={{ overflowX: "auto" }}>
-        <table className="rows" style={{ maxWidth: 860 }}>
+        <table className="rows dense" style={{ maxWidth: 860 }}>
           <thead>
             <tr>
               <th>Set</th>

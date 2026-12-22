@@ -21,8 +21,11 @@ export function lookOf(m: Pick<PackModel, "game" | "look" | "slug">): [string, s
   return [`hsl(${h % 360} 55% 30%)`, `hsl(${(h + 140) % 360} 70% 62%)`];
 }
 
+/** The longest word of a set's name: the small packs size their title by it, so a long name never runs off the wrapper. */
+export const longestWord = (set: string) => Math.max(6, ...set.split(/\s+/).map((w) => w.length));
+
 /** CSS custom properties for a set's look. */
-export const lookVars = (m: Pick<PackModel, "game" | "look" | "slug">) => {
+export const lookVars = (m: Pick<PackModel, "game" | "look" | "slug" | "set">) => {
   const [a, b] = lookOf(m);
-  return { "--pa": a, "--pb": b } as React.CSSProperties;
+  return { "--pa": a, "--pb": b, "--len": longestWord(m.set) } as React.CSSProperties;
 };

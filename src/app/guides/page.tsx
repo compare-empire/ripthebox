@@ -12,7 +12,7 @@ export default function Guides() {
       <ul className="chase" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))" }}>
         {GUIDES.map((g) => (
           <li key={g.slug}>
-            <Link href={`/guides/${g.slug}`} prefetch={false}>
+            <Link href={`/guides/${g.slug}`} prefetch={false} className="guide">
               <span aria-hidden style={{ display: "flex", gap: 6, alignItems: "center", justifyContent: "center", aspectRatio: "1200/630", padding: 8, borderRadius: 8, background: "#fff", border: "1px solid rgba(0,0,0,.08)" }}>
                   {guidePhotos(g.slug).map((src) => (
                     <img key={src} src={src} alt="" loading="lazy" style={{ flex: "1 1 0", minWidth: 0, height: "100%", objectFit: "contain" }} />

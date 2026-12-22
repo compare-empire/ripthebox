@@ -4,7 +4,7 @@ import { track } from "@vercel/analytics";
 import { BULK_CENTS, openPack, poolOdds, rng, tierOf, worth, type Pull, type Tier } from "@/lib/model";
 import { cardImage, cardImageLg, usd, usd0 } from "@/lib/format";
 import { subId, tcgplayerUrl } from "@/lib/affiliate";
-import { lookOf } from "@/lib/look";
+import { longestWord, lookOf } from "@/lib/look";
 import type { PackModel, SetData } from "@/lib/types";
 import { HoloCard } from "./rip/Card";
 import { PackStage, type PackStageApi } from "./rip/PackStage";
@@ -52,7 +52,8 @@ function Roll({ cents, className }: { cents: number; className?: string }) {
 /** What can be opened on a page: the booster box, and a booster bundle where the set has one. */
 export interface Product { key: "box" | "bundle"; name: string; packs: number; price: number; buyHref: string; unit: string }
 
-export function Opener({ m, d, products }: { m: PackModel; d: SetData; products: Product[] }) {
+/** `fixed`: open this one pack and nothing else (the daily pack): no box, no totals, no next pack. */
+export function Opener({ m, d, products, fixed }: { m: PackModel; d: SetData; products: Product[]; fixed?: { pack: Pull[]; onDone: () => void } }) {
   const odds = useMemo(() => poolOdds(m), [m]);
   const [a, b] = lookOf(m);
   const spec = useMemo(() => ({ game: m.game, set: m.set, cards: m.slots.length, a, b }), [m, a, b]);
@@ -83,7 +84,7 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
     sfx.setSound(p.sound);
     setReady(true);
     const q = new URLSearchParams(window.location.search).get("r");
-    if (q && /^\d{1,10}$/.test(q)) {
+    if (q && !fixed && /^\d{1,10}$/.test(q)) {
       const s = Number(q);
       const bi = new URLSearchParams(window.location.search).get("b") === "1" ? products.findIndex((p) => p.key === "bundle") : 0;
       const n = (products[bi] ?? products[0]).packs;
@@ -94,6 +95,8 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
       setPacks(Array.from({ length: n }, () => openPack(m, d, r)));
       setPhase("spread");
     }
+    // A fixed pack never replays a shared rip, so `fixed` is not a dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [m, d, products]);
 
   const pref = (k: keyof Prefs) => {
@@ -134,10 +137,9 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
       setPacks([]);
       setReplay(false);
     }
-    const r = nextRng(fresh);
-    const pack = hand(openPack(m, d, r));
+    const pack = hand(fixed ? fixed.pack : openPack(m, d, nextRng(fresh)));
     setCopied(false);
-    try { track("rip", { set: m.slug, kind: "pack", product: P.key, mode: prefs.anim && !prefs.quick ? "real" : "quick" }); } catch {}
+    try { track("rip", { set: m.slug, kind: fixed ? "daily" : "pack", product: P.key, mode: prefs.anim && !prefs.quick ? "real" : "quick" }); } catch {}
     if (!prefs.anim || prefs.quick) {
       setPacks((p) => (fresh ? [] : p).concat([pack]));
       setCur(pack);
@@ -224,9 +226,26 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
     try { await navigator.clipboard.writeText(`${text} ${url}`); setCopied(true); sent(); } catch {}
   }
 
+  // Picking the daily pack was the "open" tap: go straight to the tear.
+  const begun = useRef(false);
+  useEffect(() => {
+    if (!fixed || !ready || begun.current) return;
+    begun.current = true;
+    openNext();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fixed, ready]);
+
+  // The daily pack is finished once its cards are on the table.
+  const told = useRef(false);
+  useEffect(() => {
+    if (!fixed || phase !== "spread" || told.current) return;
+    told.current = true;
+    fixed.onDone();
+  }, [fixed, phase]);
+
   const sub = (pl: string, id?: number) => subId(m.slug, pl, id);
   const best = [...all].sort((x, y) => y.card[3] - x.card[3]).slice(0, 6);
-  const lastPack = phase === "spread" && !done && cur ? cur : null;
+  const lastPack = phase === "spread" && (!done || fixed) && cur ? cur : null;
   const packTotal = (p: Pull[]) => p.reduce((s, x) => s + x.card[3], 0);
   // The cards of the pack in hand seen so far. Once the last card is flicked the pack is in `packs` (next()), so it
   // must not be counted here as well: the total used to jump to double for a moment and roll back.
@@ -243,8 +262,8 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
   const busy = phase === "pack" || phase === "emerge" || phase === "cards";
 
   return (
-    <section ref={root} className={`opener ${prefs.anim ? "anim" : "still"}`} aria-label="Open a virtual pack" style={{ ["--pa" as string]: a, ["--pb" as string]: b }}>
-      <div className="hud" aria-live="polite">
+    <section ref={root} className={`opener ${prefs.anim ? "anim" : "still"}`} aria-label="Open a virtual pack" style={{ ["--pa" as string]: a, ["--pb" as string]: b, ["--len" as string]: longestWord(m.set) }}>
+      {!fixed && <div className="hud" aria-live="polite">
         <div className="hud-n"><span>Packs</span><b>{Math.min(opened + (phase === "cards" && cur && idx < cur.length ? 1 : 0), P.packs)}<small>/{P.packs}</small></b></div>
         <div className="hud-v">
           <span>Your pulls (cards $1+)</span>
@@ -253,7 +272,7 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
         </div>
         <div className="hud-p"><span>Real {unit}</span><b>{usd0(price)}</b></div>
         <div className="meter" aria-hidden><i style={{ width: `${Math.min(100, (shownReal / price) * 100)}%` }} /></div>
-      </div>
+      </div>}
 
       {products.length > 1 && (
         <div className="prod" role="group" aria-label="What to open">
@@ -319,7 +338,7 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
 
         {phase === "spread" && lastPack && (
           <div className="spread">
-            <p className="packsum">Pack {opened}: <b>{usd(packTotal(lastPack))}</b></p>
+            <p className="packsum">{fixed ? "Your pack" : `Pack ${opened}`}: <b>{usd(packTotal(lastPack))}</b></p>
             <ul className="fan">
               {[...lastPack].sort((x, y) => RANK[tierFor(y)] - RANK[tierFor(x)] || y.card[3] - x.card[3]).map((x, i) => {
                 const t = tierFor(x);
@@ -335,7 +354,7 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
           </div>
         )}
 
-        {phase === "spread" && (done || replay) && (
+        {phase === "spread" && !fixed && (done || replay) && (
           <div className={`verdict ${real >= price ? "up" : "down"}`}>
             {replay && <p className="muted small">A shared rip, replayed with today&apos;s prices.</p>}
             <p className="big">
@@ -367,14 +386,14 @@ export function Opener({ m, d, products }: { m: PackModel; d: SetData; products:
         )}
       </div>
 
-      {!busy && (
+      {!busy && !fixed && (
         <div className="controls">
           {phase !== "idle" && <button className="btn big" onClick={openNext}>{primary}</button>}
           {!done && !replay && <button className="btn ghost" onClick={quickRest}>{opened ? `Open the other ${P.packs - opened}` : `Open all ${P.packs} at once`}</button>}
         </div>
       )}
 
-      {opened > 0 && (
+      {opened > 0 && !fixed && (
         <details className="history">
           <summary>Every card so far ({all.length})</summary>
           <ul className="mini-list">

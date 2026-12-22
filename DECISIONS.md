@@ -149,3 +149,15 @@ pages in its own time.
 - `.github/workflows/indexnow.yml`, daily after the release: every page of the live sitemap that was never sent, and the rest about once
   a week. Bing asks for changes, not the whole sitemap every day (DexCompare, 2026-11-08).
 - The key is public by design (`/indexnow.txt`). A refused ping fails the run, which emails the owner. `tests/indexnow.test.ts`.
+
+## 2026-12-22: a daily pack, and a phone pass (owner: "our new sites we need opus to show some love to as well")
+
+The site had nothing to come back for: a visitor ripped a box once and left. `/daily` is the reason to return.
+
+- **Daily pack** (`src/lib/daily.ts`, `components/Daily.tsx`): one set a day, three sealed packs, the same three for everyone; pick one,
+  open it, see what the other two held. The day is the visitor's own calendar day, the packs come from the day's number, sets take turns.
+- Streak and binder (cards worth $1 or more) live in the visitor's own browser (`rtb:daily`), never sent anywhere. No account, no
+  function: the browser reads one static file, `/packs/<set>.json`. Still a game: nothing to pay, nothing to win.
+- Opened with the same `Opener`, given one `fixed` pack. Events: `rip` kind `daily`, `daily_done`, `share` set `daily`.
+- **Phones:** a set is one row, not one screen; set pages no longer scroll sideways (the pull-rate table was 66px too wide); the guide
+  tables show every column; pack titles are sized by their longest word, so "CELEBRATION" is never cut; the header is one line.
