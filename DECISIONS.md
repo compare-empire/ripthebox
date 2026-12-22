@@ -166,3 +166,17 @@ The site had nothing to come back for: a visitor ripped a box once and left. `/d
 
 The owner asked for one urgent release of everything merged on 22 December ("When all pending tasks are done do an urgent deploys of all
 these changes"), rather than waiting for the next scheduled build. This entry is that release; no code changes with it.
+
+## 2026-12-22: A link shows the box and its cards
+
+Reddit, Discord, X and iMessage draw a picture beside a link. Ours had none on the home page, a set or the daily pack: a grey box, or
+nothing. The posts that brought the most real visitors this autumn were lists and galleries with pictures, so every page has one now.
+
+- `src/lib/link-picture.tsx`: a set shows its box in front of its two dearest cards, with today's box price and what an average box
+  pulls, dated; the home page fans the dearest card of the newest sets; `/daily` shows three sealed packs. TCGplayer's own photos only.
+- **Drawn once, at the daily build** (`opengraph-image.tsx` with `generateStaticParams` and `dynamicParams = false`): static files, no
+  image server, nothing drawn on request (owner, 14 October: share images are fixed, or held a day or more).
+- A photo that does not answer is left out, never a broken picture. A card printed on its side (`SIDEWAYS`) is passed over for the
+  next dearest: TCGplayer photographs it upright, so its art lies down.
+- Guides keep their own box photo. All 15 pictures were drawn with the real photos and looked at before this shipped.
+- `tests/link-pictures.test.ts`.
