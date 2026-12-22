@@ -1,0 +1,34 @@
+name: IndexNow (Bing)
+# Daily, over an hour after the daily release (sync.yml, 23:41 UTC): tells Bing about new pages at once and the rest about weekly
+# (src/lib/indexnow.ts). What was sent when is kept in the Actions cache, never committed.
+on:
+  schedule:
+    - cron: "53 0 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ripthebox-indexnow
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-state.json
+          key: indexnow-${{ github.run_id }}
+          restore-keys: indexnow-
+      - run: npx --yes tsx@4 scripts/indexnow-submit.ts
+      - uses: actions/cache/save@v4
+        with:
+          path: .indexnow-state.json
+          key: indexnow-${{ github.run_id }}
