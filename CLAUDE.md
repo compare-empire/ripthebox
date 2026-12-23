@@ -18,6 +18,7 @@ see the average box value against the cheapest box today. Built 2026-12-11 on TC
   the opener runs in the browser (`tests/cost-rules.test.ts`). No image server: share is text + link with a replay seed.
   A link's own picture (what Reddit, Discord and X draw) is a static file too, drawn once at the daily build from TCGplayer's photos
   (`src/lib/link-picture.tsx`, `tests/link-pictures.test.ts`): never drawn on request, never a cover without a real card or box.
+  It goes out as a JPEG (`src/lib/jpeg.ts`), never as the PNG `next/og` writes: WhatsApp asks for under 600 KB.
 - Links: TCGplayer through Impact, eBay through EPN campaign 5339155912, sub id prefix `rtb-` (`src/lib/affiliate.ts`).
   At most ONE link to another Compare Empire site, in the footer.
 

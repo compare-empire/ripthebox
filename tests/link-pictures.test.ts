@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { decode } from "jpeg-js";
+import { createElement } from "react";
 import { liveSets } from "../src/lib/data";
-import { bestCards, SIDEWAYS } from "../src/lib/link-picture";
+import { bestCards, draw, PICTURE, SIDEWAYS } from "../src/lib/link-picture";
 
 // The picture a link shows on Reddit, Discord and X (DECISIONS.md, 2026-12-22): static files drawn at the daily build.
 const files = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
@@ -13,7 +15,7 @@ test("the home page, every set and the daily pack have a link picture, drawn at 
   assert.deepEqual(pictures.map((f) => f.split(path.sep).join("/")).sort(), ["src/app/[set]/opengraph-image.tsx", "src/app/daily/opengraph-image.tsx", "src/app/opengraph-image.tsx"]);
   for (const f of pictures) {
     const src = fs.readFileSync(f, "utf8");
-    assert.match(src, /export const contentType = "image\/png"/, f);
+    assert.match(src, /export const contentType = "image\/jpeg"/, f);
     assert.match(src, /export const alt = "/, f);
     assert.doesNotMatch(src, /revalidate|dynamic = |runtime = /, f);
     if (/\[/.test(f)) {
@@ -45,6 +47,16 @@ test("a set's picture shows its dearest cards, never one printed on its side", (
     assert.ok(price(two[0]) >= price(two[1]) && upright.every((r) => r[3] <= price(two[1])), s.m.slug);
     assert.ok(two.every((id) => !SIDEWAYS.has(id)), s.m.slug);
   }
+});
+
+test("a picture goes out as a JPEG, in the colours it was drawn in", async () => {
+  const half = (background: string) => createElement("div", { style: { display: "flex", width: 600, height: 630, background } });
+  const res = await draw(createElement("div", { style: { display: "flex", width: "100%", height: "100%" } }, half("#ff7a1a"), half("#10141f")));
+  assert.equal(res.headers.get("content-type"), "image/jpeg");
+  const got = decode(Buffer.from(await res.arrayBuffer()), { useTArray: true });
+  assert.deepEqual([got.width, got.height], [PICTURE.width, PICTURE.height]);
+  const at = (x: number) => [...got.data.subarray((300 * 1200 + x) * 4, (300 * 1200 + x) * 4 + 3)];
+  for (const [x, want] of [[200, [255, 122, 26]], [1000, [16, 20, 31]]] as const) assert.ok(at(x).every((v, i) => Math.abs(v - want[i]) <= 3), `${x}: ${at(x)}`);
 });
 
 test("the words are drawn in the site's own typeface", () => {
