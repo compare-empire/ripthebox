@@ -3,7 +3,7 @@ import { dailyPicture, PICTURE } from "@/lib/link-picture";
 
 export const alt = "Three sealed booster packs on Rip the Box: pick one, free, every day";
 export const size = PICTURE;
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export default function Image() {
   return dailyPicture();

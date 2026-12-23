@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { boxPrice, liveSets, type LiveSet } from "./data";
 import { cardImageLg, longDate, usd0 } from "./format";
+import { asJpeg } from "./jpeg";
 import { lookOf } from "./look";
 import { BULK_CENTS, packEv } from "./model";
 
@@ -41,16 +42,18 @@ export async function photo(url: string | null | undefined): Promise<string | nu
   return null;
 }
 
-function draw(element: React.ReactElement): ImageResponse {
-  return new ImageResponse(element, {
-    ...PICTURE,
-    fonts: [
-      { name: "Geist", data: font("Geist-SemiBold.woff"), weight: 600, style: "normal" },
-      { name: "Geist", data: font("Geist-ExtraBold.woff"), weight: 800, style: "normal" },
-    ],
-    // Lower case on purpose: it replaces next/og's own year-long "cache-control". The file changes with each day's release.
-    headers: { "cache-control": "public, max-age=3600, s-maxage=86400" },
-  });
+export function draw(element: React.ReactElement): Promise<Response> {
+  return asJpeg(
+    new ImageResponse(element, {
+      ...PICTURE,
+      fonts: [
+        { name: "Geist", data: font("Geist-SemiBold.woff"), weight: 600, style: "normal" },
+        { name: "Geist", data: font("Geist-ExtraBold.woff"), weight: 800, style: "normal" },
+      ],
+      // Lower case on purpose: it replaces next/og's own year-long "cache-control". The file changes with each day's release.
+      headers: { "cache-control": "public, max-age=3600, s-maxage=86400" },
+    }),
+  );
 }
 
 /** The header's mark and name. */
@@ -118,7 +121,7 @@ const Fact = ({ label, value, color }: { label: string; value: string; color: st
 );
 
 /** One set: its box in front of its two dearest cards, and what the page answers, in the words of the home page's set cards. */
-export async function setPicture(s: LiveSet): Promise<ImageResponse> {
+export async function setPicture(s: LiveSet): Promise<Response> {
   const { m, d } = s;
   const [one, two, box] = await Promise.all([...bestCards(s, 2).map((id) => photo(cardImageLg(id))), photo(cardImageLg(d.box.id))]);
   const unit = m.box.name.includes("Bundle") ? "bundle" : "box";
@@ -150,7 +153,7 @@ export async function setPicture(s: LiveSet): Promise<ImageResponse> {
 }
 
 /** The home page's, and every page's without its own: the dearest card of the newest set of each game, fanned. */
-export async function homePicture(): Promise<ImageResponse> {
+export async function homePicture(): Promise<Response> {
   const newest = liveSets();
   const first = newest.filter((s, i) => newest.findIndex((x) => x.m.game === s.m.game) === i);
   const picks = [...first, ...newest.filter((s) => !first.includes(s))].slice(0, 5).map((s) => bestCards(s, 1)[0]);
@@ -192,7 +195,7 @@ const Pack = ({ s, w, style }: { s: LiveSet; w: number; style: React.CSSProperti
 };
 
 /** The daily pack: three sealed packs of one set, as they lie on the table, and the kind of card one can hold. */
-export async function dailyPicture(): Promise<ImageResponse> {
+export async function dailyPicture(): Promise<Response> {
   const s = liveSets()[0];
   const hit = await photo(cardImageLg(bestCards(s, 1)[0]));
   return draw(

@@ -5,7 +5,7 @@ import { PICTURE, setPicture } from "@/lib/link-picture";
 
 export const alt = "The booster box and the dearest cards in it, with today's box price and what an average box pulls";
 export const size = PICTURE;
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export const dynamicParams = false;
 export function generateStaticParams() {

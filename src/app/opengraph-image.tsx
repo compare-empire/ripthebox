@@ -3,7 +3,7 @@ import { homePicture, PICTURE } from "@/lib/link-picture";
 
 export const alt = "Cards from the newest booster boxes you can open on Rip the Box, each at its real price";
 export const size = PICTURE;
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export default function Image() {
   return homePicture();

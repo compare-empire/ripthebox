@@ -180,3 +180,14 @@ nothing. The posts that brought the most real visitors this autumn were lists an
   next dearest: TCGplayer photographs it upright, so its art lies down.
 - Guides keep their own box photo. All 15 pictures were drawn with the real photos and looked at before this shipped.
 - `tests/link-pictures.test.ts`.
+
+## 2026-12-23: Link pictures are JPEGs, light enough for WhatsApp
+
+WhatsApp asks for link pictures "under 600KB in size" and says a link may otherwise be "not previewed"
+(https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/). Fourteen of our sixteen weighed 599 to 700 KB, because
+`next/og` writes PNG and nothing else, and card art makes a heavy PNG.
+
+- `draw` (`src/lib/link-picture.tsx`) turns the drawing into a JPEG of quality 88 (`src/lib/jpeg.ts`, the same file as RiftCompare's; `jpeg-js` is all
+  JavaScript, so there is no binary to pack). A trial build on GitHub's runner drew all fifteen with the real photos: 130 to 199 KB, each looked at.
+- Still static files, drawn once at the daily build. A drawing that fails still fails the build, so a release never carries a missing picture.
+- `tests/link-pictures.test.ts`: every route states `image/jpeg`, and a drawing read back has the drawn colours.
