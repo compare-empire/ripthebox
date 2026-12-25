@@ -1,7 +1,8 @@
 "use client";
 // The visitor's membership as this browser knows it, the header link, the account page and the no-pop-up gate (one file, client only).
 import { useEffect, useState, type ReactNode } from "react";
-import { emailSignInLink, codeFromHash, openBilling, readStored, refreshPremium, signInWithCode, startCheckout, trackPremium, untilLine, writeStored, MONEY_BACK_LINE, PREMIUM_PRICE_LINE, type StoredPremium } from "@/lib/premium-member";
+import { emailSignInLink, codeFromHash, openBilling, readStored, refreshPremium, signInWithCode, trackPremium, untilLine, writeStored, type StoredPremium } from "@/lib/premium-member";
+import { TIER_NAME } from "@/lib/plans";
 
 export type PremiumView = { status: "loading" } | { status: "out" } | { status: "member"; info: StoredPremium } | { status: "free"; info: StoredPremium };
 
@@ -27,15 +28,10 @@ export function NoPopupsForPremium({ children }: { children: ReactNode }) {
   return p.status === "out" || p.status === "free" ? <>{children}</> : null;
 }
 
-/** Header link: "Premium" for a visitor, "Account" for a signed-in member. A plain link, no prefetch. */
+/** Header link: "Sign in", or "Account" for whoever is signed in. Premium has its own drop-down beside it (HeaderPremium.tsx). */
 export function AccountHeaderLink() {
   const p = usePremium();
-  const member = p.status === "member" || p.status === "free";
-  return (
-    <a href={member ? "/account" : "/premium"} className="acct-link" data-premium-link onClick={() => trackPremium("header_premium_click", { member })}>
-      <span aria-hidden>★</span> {member ? "Account" : "Premium"}
-    </a>
-  );
+  return <a href="/account" className="acct-link">{p.status === "member" || p.status === "free" ? "Account" : "Sign in"}</a>;
 }
 
 export function SignInForm({ next }: { next?: string }) {
@@ -63,51 +59,40 @@ export function SignInForm({ next }: { next?: string }) {
   );
 }
 
-/** /account and /premium: sign in, see the membership, subscribe, manage billing, sign out. */
+/** /account: sign in, see the membership, manage billing, sign out. The plans are on /premium. */
 export function AccountPanel() {
   const p = usePremium();
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  // A press on a plan while signed out comes here with ?next=, and goes back to that plan after the emailed link.
+  const [next, setNext] = useState<string>();
   useEffect(() => {
-    if (new URLSearchParams(location.search).get("welcome") === "1") refreshPremium(true);
+    const n = new URLSearchParams(location.search).get("next");
+    if (n && /^\/[a-z]/.test(n)) setNext(n);
   }, []);
-  async function go(plan: "monthly" | "annual") {
-    if (p.status !== "member" && p.status !== "free") return;
-    setBusy(true);
-    trackPremium("premium_checkout_open", { plan });
-    const r = await startCheckout(p.info.t, plan);
-    if ("url" in r) location.href = r.url;
-    else {
-      setBusy(false);
-      setMsg(r.message);
-    }
-  }
   if (p.status === "loading") return <p aria-live="polite">Loading…</p>;
   if (p.status === "out") {
     return (
       <>
-        <p>Sign in to get Premium: <strong>no pop-ups</strong>, ever, on this site and every other Compare Empire site that has Premium. {PREMIUM_PRICE_LINE}. {MONEY_BACK_LINE}.</p>
-        <SignInForm next="/premium" />
+        <p>One free account for every site of ours that has accounts. <a href="/premium">See what Silver, Gold and Diamond add</a>.</p>
+        <SignInForm next={next} />
       </>
     );
   }
   const member = p.status === "member";
+  const billed = member && p.info.source !== "pass" && p.info.source !== "lifetime";
   return (
     <>
-      <p>Signed in as <strong>{p.info.who || "your account"}</strong>. {member ? <>You have <strong>Premium</strong>{p.info.until ? ` until ${untilLine(p.info.until)}` : ""}: no pop-ups for you.</> : "You're on the free plan."}</p>
-      {!member && (
-        <div className="acct-plans">
-          <button className="btn" disabled={busy} onClick={() => go("monthly")}>Premium, US$4.99 a month</button>
-          <button className="btn ghost" disabled={busy} onClick={() => go("annual")}>Premium, US$39.99 a year</button>
-          <p className="acct-note">{MONEY_BACK_LINE}. Cancel any time. Prices and ads never depend on Premium: the cheapest price is always shown to everyone.</p>
-        </div>
-      )}
-      {member && (
-        <button className="btn ghost" disabled={busy} onClick={async () => { setBusy(true); const r = await openBilling(p.info.t); if ("url" in r) location.href = r.url; else { setBusy(false); setMsg(r.message); } }}>
-          Manage billing
-        </button>
-      )}{" "}
-      <button className="btn ghost" onClick={() => { writeStored(null); location.reload(); }}>Sign out</button>
+      <p>Signed in as <strong>{p.info.who || "your account"}</strong>. {member ? <>You have <strong>{TIER_NAME[p.info.level ?? "silver"]}</strong>{p.info.until ? ` until ${untilLine(p.info.until)}` : ""}.</> : "You're on Bronze, the free plan."}</p>
+      <p className="acct-plans">
+        <a className="btn" href="/premium">{member ? "Your tools and plans" : "See the plans"}</a>
+        {billed && (
+          <button className="btn ghost" disabled={busy} onClick={async () => { setBusy(true); const r = await openBilling(p.info.t); if ("url" in r) location.href = r.url; else { setBusy(false); setMsg(r.message); } }}>
+            Manage billing
+          </button>
+        )}
+        <button className="btn ghost" onClick={() => { writeStored(null); location.reload(); }}>Sign out</button>
+      </p>
       {msg && <p className="acct-err" role="status">{msg}</p>}
     </>
   );
