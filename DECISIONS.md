@@ -191,3 +191,13 @@ WhatsApp asks for link pictures "under 600KB in size" and says a link may otherw
   JavaScript, so there is no binary to pack). A trial build on GitHub's runner drew all fifteen with the real photos: 130 to 199 KB, each looked at.
 - Still static files, drawn once at the daily build. A drawing that fails still fails the build, so a release never carries a missing picture.
 - `tests/link-pictures.test.ts`: every route states `image/jpeg`, and a drawing read back has the drawn colours.
+
+## 2026-12-25: One full-screen hero, scroll motion and a burst of holo foil
+
+Owner, 25 Dec: the hero should be "just one massive screen, and it filled up the entire screen", with "more scroll animations", graphics
+instead of one flat colour, and never a red block. The home page now opens on the same headline and answer line over a burst of foil colours, then the newest box of each
+game (five in all) with the real box's price, fanned in 3D and opening as you scroll, and a bar with every game. The daily pack card sits
+right under it, and a button in the hero opens it. Boxes, guides and every heading are unchanged.
+
+All of the look is one block at the end of `globals.css` (`show:start` to `show:end`): delete it and the hero's markup to undo. Motion is
+CSS scroll timelines only: transforms, nothing fades in or hides, no script, and all of it is off for reduced motion.

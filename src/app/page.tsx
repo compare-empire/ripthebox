@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { GUIDES, guidePhotos } from "@/lib/guides";
 import { DailyCard } from "@/components/Daily";
+import { HeroHand } from "@/components/HeroHand";
 import { boxPrice, dailySets, liveSets } from "@/lib/data";
 import { BULK_CENTS, packEv } from "@/lib/model";
 import { lookVars } from "@/lib/look";
@@ -17,20 +18,33 @@ export default function Home() {
   const slug = (g: string) => g.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return (
     <>
-      <section className="hero home-hero">
-        <div>
-          <h1>Rip a box for free. See what it would have been worth.</h1>
-          <p className="lede">
+      {/* One full screen (owner, 2026-12-25; DECISIONS.md): the words, the newest box of up to five games as a hand of cards that
+          opens as you scroll, and every game. The light and the motion are globals.css `show:start`. */}
+      <section className="hero-full">
+        <div className="show-stage" aria-hidden="true">
+          <div className="show-beam" />
+          <div className="show-table" />
+        </div>
+        <div className="hero-in">
+          <h1 className="hero-h1 hero-h1-long">Rip a box for free. <span className="show-ink">See what it would have been worth.</span></h1>
+          <p className="hero-sub">
             Tear the foil, flick through the cards, and see what each one sells for today. Then compare your haul with the real box.
           </p>
-          <p className="chips">
-            {games.map((g) => (
-              <a key={g} href={`#${slug(g)}`} className="chip">{g} <small>{sets.filter((s) => s.m.game === g).length}</small></a>
-            ))}
+          <p className="hero-cta">
+            <Link href="/daily" prefetch={false} className="btn">Open today&apos;s daily pack</Link>
+            <a href="#boxes" className="btn ghost">Pick a box</a>
           </p>
         </div>
-        <DailyCard sets={dailySets()} />
+        <HeroHand sets={sets} />
+        <nav className="ways" aria-label="Games" style={{ "--n": games.length } as CSSProperties}>
+          {games.map((g) => {
+            const n = sets.filter((s) => s.m.game === g).length;
+            return <a key={g} href={`#${slug(g)}`} className="way">{g}<span className="way-line">{n} {n === 1 ? "box" : "boxes"}</span></a>;
+          })}
+        </nav>
       </section>
+      <div className="home-flow" id="boxes">
+      <DailyCard sets={dailySets()} />
       {games.map((g, gi) => (
         <Fragment key={g}>
         <section id={slug(g)} className="game">
@@ -90,6 +104,7 @@ export default function Home() {
         More sets come as soon as their pull rates are published. We only build a pack from the publisher&apos;s own rates or a named
         community count, never a guess. Average pulls count only cards worth $1 or more: bulk rarely sells.
       </p>
+      </div>
     </>
   );
 }
