@@ -191,3 +191,17 @@ WhatsApp asks for link pictures "under 600KB in size" and says a link may otherw
   JavaScript, so there is no binary to pack). A trial build on GitHub's runner drew all fifteen with the real photos: 130 to 199 KB, each looked at.
 - Still static files, drawn once at the daily build. A drawing that fails still fails the build, so a release never carries a missing picture.
 - `tests/link-pictures.test.ts`: every route states `image/jpeg`, and a drawing read back has the drawn colours.
+
+## 2026-12-25: Bronze, Silver, Gold and Diamond, and a Premium drop-down
+
+Owner: "for premium, we want something that people actually want and will actually pay for", plans laid out on one page, a drop-down
+with every feature on computers and phones, on every site. The same plans, prices and tools as the sister sites (`lib/plans.ts`):
+Silver is the old Premium at the old price, Gold adds nine price tools, Diamond adds two reports for shops.
+
+- **Plans** on `/premium` (`components/plans/`), `/account` is only the account now. Checkout, billing and passes stay the shared
+  service's. Current members keep what they pay for. Every price on the site stays free.
+- **Tools** at `/premium/<tool>`: static, noindex, the first rows free. `scripts/gold.ts` reads TCG Prices' public files (US stores, by TCGplayer id) for the sets we open
+  and folds the day into `data/gold/store-history.json` (seeded with TCG Prices' own 40 days), then writes `public/gold/`. Only
+  independent stores' in-stock prices: TCGplayer, eBay and Amazon may not feed a paid tool, and a pre-order is not stock.
+- **The daily job never waits for them** (continue-on-error), but its last step fails the run when they are over two days old.
+- No price alerts or watch list are claimed: this site has none. `tests/gold.test.ts`.
