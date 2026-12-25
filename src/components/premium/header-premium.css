@@ -1,0 +1,14 @@
+/* Premium in the header (HeaderPremium.tsx): the panel from 760px, the phone's own list under it. */
+header.top { position: relative; z-index: 30; }
+.hp-phone { display: none; }
+@media (max-width: 759px) {
+  .pl-menu.hp-wide { display: none; }
+  .hp-phone { display: block; }
+  .hp-phone .pl-menu-btn { min-height: 40px; padding: 6px 13px; }
+  header.top .acct-link { display: none; }
+}
+.hp-panel { position: absolute; z-index: 80; top: calc(100% + 1px); left: 0; right: 0; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; padding: 6px 18px 14px; border-bottom: 1px solid var(--p-line); background: radial-gradient(80% 40% at 0 0, color-mix(in srgb, #6a6be0 20%, transparent), transparent 70%), radial-gradient(70% 40% at 100% 0, color-mix(in srgb, #2bb7ad 16%, transparent), transparent 70%), var(--p-bg); box-shadow: var(--p-shade); }
+.hp-panel[hidden] { display: none; }
+.hp-panel .hp-account { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--p-line); font-weight: 700; }
+.plan-page { padding-top: 12px; }
+.plan-foot { max-width: 62ch; margin: 24px auto 0; text-align: center; font-size: 14px; opacity: 0.8; }
