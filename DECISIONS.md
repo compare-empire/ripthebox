@@ -205,3 +205,13 @@ Silver is the old Premium at the old price, Gold adds nine price tools, Diamond 
   independent stores' in-stock prices: TCGplayer, eBay and Amazon may not feed a paid tool, and a pre-order is not stock.
 - **The daily job never waits for them** (continue-on-error), but its last step fails the run when they are over two days old.
 - No price alerts or watch list are claimed: this site has none. `tests/gold.test.ts`.
+
+## 2026-12-25: One full-screen hero, scroll motion and a burst of holo foil
+
+Owner, 25 Dec: the hero should be "just one massive screen, and it filled up the entire screen", with "more scroll animations", graphics
+instead of one flat colour, and never a red block. The home page now opens on the same headline and answer line over a burst of foil colours, then the newest box of each
+game (five in all) with the real box's price, fanned in 3D and opening as you scroll, and a bar with every game. The daily pack card sits
+right under it, and a button in the hero opens it. Boxes, guides and every heading are unchanged.
+
+All of the look is one block at the end of `globals.css` (`show:start` to `show:end`): delete it and the hero's markup to undo. Motion is
+CSS scroll timelines only: transforms, nothing fades in or hides, no script, and all of it is off for reduced motion.

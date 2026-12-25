@@ -296,3 +296,147 @@ footer.foot a{color:var(--mut)}
 .acct-note{font-size:13px;opacity:.75;margin:0}
 .acct-ok{color:#15803d;margin:0}.acct-err{color:#b91c1c;margin:0}
 .acct-tools{display:inline-flex;align-items:center;gap:10px}
+
+/* show:start (owner, 2026-12-25: "one massive screen, and it filled up the entire screen … much better scroll animations … more dynamic"; "more
+   graphics … not one solid colour"). DECISIONS.md, "The full-screen hero". CSS only, no script: the hero's lit stage and its hand of products,
+   the scroll-driven motion, and the light and depth every page shares. Motion moves things and never hides them (no opacity 0), so a crawler,
+   an old browser and a reduced-motion visitor all see the finished page. Delete the block to undo it. */
+:root {
+  --show-1: 120 90 255;
+  --show-2: 20 190 190;
+  --show-3: 255 122 26;
+  --show-edge: 255 255 255;
+  --show-lift: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 34px -26px rgb(0 0 0 / 0.9);
+  --show-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 1. The stage. */
+.hero-full { view-timeline: --hero block; display: flex; flex-direction: column; min-height: calc(100svh - 59px); background: none !important; border: 0; }
+.show-stage { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 7rem calc(100% - 9rem), transparent); mask-image: linear-gradient(transparent, #000 7rem calc(100% - 9rem), transparent); }
+.show-beam { position: absolute; inset: 0;
+  background:
+    radial-gradient(46% 58% at 50% 62%, rgb(var(--show-1) / 0.34), transparent 72%),
+    radial-gradient(42% 60% at 10% 24%, rgb(var(--show-2) / 0.42), transparent 72%),
+    radial-gradient(40% 56% at 92% 30%, rgb(var(--show-3) / 0.32), transparent 72%),
+    radial-gradient(70% 40% at 50% 20%, color-mix(in srgb, var(--bg) 62%, transparent), transparent 78%); }
+/* The burst a foil card throws: a round of fine rays in the colours of holo foil, behind the boxes. */
+.show-table { position: absolute; left: 50%; top: 62%; width: max(120vw, 1300px); aspect-ratio: 1; margin: calc(max(120vw, 1300px) / -2) 0 0 calc(max(120vw, 1300px) / -2); border-radius: 50%; opacity: 0.5;
+  background:
+    repeating-conic-gradient(from 0deg, rgb(16 20 31 / 0.92) 0 5deg, transparent 6.5deg 8.5deg, rgb(16 20 31 / 0.92) 10deg 12deg),
+    conic-gradient(from 200deg, #ff7a1a, #ffd76a, #7dffb0, #6be5ff, #8f7dff, #ff7ad0, #ff7a1a);
+  -webkit-mask-image: radial-gradient(circle, #000 8%, rgb(0 0 0 / 0.5) 34%, transparent 68%); mask-image: radial-gradient(circle, #000 8%, rgb(0 0 0 / 0.5) 34%, transparent 68%); }
+/* The words: centred on the stage. */
+.hero-full { position: relative; width: 100%; }
+.hero-full .hero-in { position: relative; display: flex; flex-direction: column; width: 100%; }
+.hero-full .hero-h1 { font-family: inherit; letter-spacing: -0.03em; }
+.hero-full .way { display: flex; align-items: center; font-weight: 600; color: var(--ink); transition: background-color 0.16s ease; }
+.hero-full .hero-in { align-items: center; text-align: center; padding-top: clamp(1.5rem, 4svh, 3.5rem) !important; padding-bottom: clamp(1.25rem, 3svh, 2.5rem) !important; z-index: 5; }
+.hero-full .hero-in:has([aria-expanded="true"]) { z-index: 30; }
+.hero-full .hero-h1 { font-weight: 750 !important; font-size: clamp(2.35rem, 6.2vw, 5rem) !important; line-height: 1 !important; max-width: 17ch; text-wrap: balance; }
+.hero-full .hero-h1.hero-h1-long { font-size: clamp(2rem, 4.4vw, 3.6rem) !important; max-width: 24ch; }
+.hero-full .hero-sub { margin-top: 1rem; }
+.hero-full .hero-search { width: 100%; max-width: 42rem; margin-inline: auto; margin-top: 1.5rem; }
+.hero-full .hero-meta { justify-content: center; border-top: 0; padding-top: 0; margin-top: 1rem; }
+.hero-full :is(.hero-markets, .hero-regions) { margin-top: 1rem; justify-content: center; }
+.hero-full .hero-pill { margin-bottom: 0.875rem; }
+
+.hero-full .hero-pill { font-size: 0.875rem !important; font-weight: 500; letter-spacing: 0 !important; text-transform: none !important; }
+.way-line { display: block; margin-top: 0.125rem; font-size: 0.6875rem; font-weight: 500; color: var(--mut); }
+/* The page's column is narrower than the window: the light runs to the window's edges, cut there by <main>. */
+.hero-full { overflow: visible !important; }
+.hero-full .show-stage { inset-inline: calc(50% - 50vw); }
+html, body { overflow-x: clip; }
+.hero-full { isolation: isolate; }
+.hero-full a { text-decoration: none; }
+.hero-full .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.625rem; margin-top: 1.375rem; }
+.hero-full { margin-top: -28px; }
+/* A strip of foil across the head of each card, in its set's own two colours. */
+.show-card::before { content: ""; display: block; height: 0.625rem; order: -2; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.28) 0 2px, transparent 2px 5px), linear-gradient(100deg, var(--pa), var(--pb)); }
+.show-price small { display: block; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0; color: #5b6275; }
+
+/* 2. The hand: five real products, each on its own lit card. --i runs -2..2 from the left, --a is its distance from the middle. */
+.show-hand { --w: clamp(150px, min(17vw, 28svh), 250px); position: relative; z-index: 10; flex: none; width: 100%; height: calc(var(--w) * 1.5); margin: auto 0; padding: 0; list-style: none; perspective: 1500px; perspective-origin: 50% 20%; }
+.show-hand > li { position: absolute; left: 50%; top: 0; width: var(--w); margin-left: calc(var(--w) / -2); z-index: calc(5 - var(--a)); transform-origin: 50% 130%;
+  transform: translate3d(calc(var(--i) * var(--w) * 0.7), calc(var(--a) * var(--a) * var(--w) * 0.05), calc(var(--a) * -70px)) rotateY(calc(var(--i) * -13deg)) rotateZ(calc(var(--i) * 5deg)); }
+.show-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 1.125rem; color: #14161c; background: radial-gradient(90% 60% at 50% 24%, #fff 30%, #eef1f7 72%, #d9deea);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5) inset, 0 2px 3px rgb(0 0 0 / 0.4), 0 22px 30px -12px rgb(0 0 0 / 0.55), 0 60px 70px -30px rgb(0 0 0 / 0.7);
+  transition: translate 0.45s var(--show-ease), scale 0.45s var(--show-ease); }
+.show-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; padding: 0 9% 4%; mix-blend-mode: multiply; }
+.show-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(112deg, transparent 32%, rgb(255 255 255 / 0.75) 47%, rgb(255 255 255 / 0.12) 55%, transparent 66%) 30% 0 / 260% 100% no-repeat; }
+/* The price heads the card, so it is on the first screen even where the hand runs past the fold. */
+.show-name { position: relative; z-index: 1; display: block; margin-bottom: 0.75rem; padding: 0 0.75rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.25; height: 2.5em; overflow: hidden; text-align: center; }
+.show-price { position: relative; z-index: 1; order: -1; display: block; padding: 0.75rem 0.75rem 0.25rem; text-align: center; font-family: inherit; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.show-card:focus-visible { outline: 3px solid var(--acc); outline-offset: 4px; }
+
+/* The words in the headline that carry the colour. */
+.show-ink { background: linear-gradient(100deg, #ffc58f, #ff8f3a 45%, #ff9ad0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-full .hero-pill { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.875rem; border-radius: 999px; color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent) inset; }
+.hero-full .hero-sub { max-width: 46rem; color: var(--mut); font-size: 1.0625rem; line-height: 1.65; }
+.hero-full .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.875rem; font-size: 0.875rem; color: var(--mut); }
+
+/* 3. The ways in: a glass bar over the foot of the hand. */
+.hero-full .ways { position: relative; z-index: 20; display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 0.25rem; width: min(100% - 2rem, 58rem); max-width: none; margin: -1.5rem auto 1.5rem; padding: 0.375rem; border-radius: 1.25rem; overflow: visible; contain: none; list-style: none;
+  background: color-mix(in srgb, var(--panel) 70%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 1px 0 rgb(var(--show-edge) / 0.14) inset, 0 24px 44px -22px rgb(0 0 0 / 0.6); }
+.hero-full .ways .way { flex-direction: column; text-align: center; min-width: 0; min-height: 3.25rem !important; justify-content: center !important; gap: 0 !important; padding: 0.5rem !important; border: 0 !important; border-radius: 0.95rem !important; background: transparent !important; box-shadow: none !important; font-size: 0.8125rem; line-height: 1.15; white-space: normal; }
+.hero-full .ways .way:hover, .hero-full .ways .way:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent) !important; }
+.hero-full > :is(p, a):last-child { position: relative; z-index: 20; margin: -0.5rem auto 1rem; }
+@media (max-width: 1023.98px) {
+  .hero-full .ways { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 639.98px) {
+  .hero-full { min-height: calc(100svh - 59px - 4.5rem); }
+  .hero-full .hero-in { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
+  .hero-full .hero-search { margin-top: 1.125rem; }
+  .show-hand { --w: 44vw; height: calc(var(--w) * 1.62); }
+  .show-hand > li { transform: translate3d(calc(var(--i) * var(--w) * 0.56), calc(var(--a) * var(--a) * var(--w) * 0.05), calc(var(--a) * -60px)) rotateY(calc(var(--i) * -14deg)) rotateZ(calc(var(--i) * 6deg)); }
+  .hero-full .ways { margin-top: 0.25rem; }
+  .hero-full .ways .way { flex-direction: column !important; gap: 0.125rem !important; font-size: 0.75rem; text-align: center !important; }
+}
+/* A short laptop keeps the headline, the search and the products on one screen. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .hero-full .hero-in { padding-top: 1.5rem !important; padding-bottom: 1.25rem !important; }
+  .hero-full .hero-h1, .hero-full .hero-h1.hero-h1-long { font-size: 3.1rem !important; }
+  .hero-full .hero-search { margin-top: 1rem; }
+  .hero-full .hero-popular { display: none; }
+  .hero-full .hero-meta { margin-top: 0.75rem; }
+}
+
+/* 4. Every page: a soft light at the top, panels with an edge that catches it. */
+body { background-image: radial-gradient(56% 100% at 50% 0%, rgb(var(--show-1) / 0.13), transparent 72%), radial-gradient(46% 90% at 94% 0%, rgb(var(--show-3) / 0.24), transparent 70%), radial-gradient(42% 80% at 3% 6%, rgb(var(--show-2) / 0.28), transparent 72%); background-repeat: no-repeat; background-size: 100% 52rem; }
+:is(.setcard, .guide) { background-image: linear-gradient(180deg, rgb(var(--show-edge) / 0.05), transparent 42%); box-shadow: var(--show-lift) !important; }
+
+/* 5. Motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The deal: each product slides up from the table into the hand, the middle one first. */
+  .show-card { animation: show-deal 0.9s calc(var(--a) * 90ms + 60ms) var(--show-ease) backwards; }
+  @media (hover: hover) and (pointer: fine) {
+    .show-card:hover { translate: 0 -6%; scale: 1.05; }
+    .show-hand > li:hover { z-index: 9; }
+    :is(.setcard, .guide) { transition: translate 0.35s var(--show-ease), border-color 0.16s ease, background-color 0.16s ease; }
+    :is(.setcard, .guide):hover { translate: 0 -6px; }
+  }
+  @supports (animation-timeline: view()) {
+    /* The first screen, tied to the hero's own way out of the window: the hand opens and rises, the words sink behind it, the light swells. */
+    .show-hand > li { animation: show-open linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
+    .show-table { animation: show-burst linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 100%; }
+    .show-card::after { animation: show-sheen linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
+    .hero-full .hero-in { animation: show-words linear both !important; animation-timeline: --hero !important; animation-range: exit-crossing 0% exit-crossing 90% !important; }
+
+    /* Below it: a heading slides in, products are dealt up from the page one after another. A grid's items follow their own way in;
+       a sideways row's follow the section's, because inside a scroller "in view" means the scroller. */
+    .home-flow section:not(.hero-full) { view-timeline: --sec block; }
+    .home-flow section h2 { animation: show-slide linear both; animation-timeline: --sec; animation-range: cover 0 cover 18rem; }
+    :is(.setcard, .guide) { transform-origin: 50% 100%; animation: show-tile linear both; animation-timeline: view(); animation-range: entry 0 entry 15rem; }
+    :is(li, a):nth-child(2n):is(.setcard, .guide), li:nth-child(2n) > :is(.setcard, .guide) { animation-range: entry 2rem entry 18rem; }
+  }
+}
+@keyframes show-deal { from { transform: translateY(70%) rotate(calc(var(--i, 0) * -9deg)); } }
+@keyframes show-open { to { transform: translate3d(calc(var(--i) * var(--w) * 1.08), calc(var(--w) * -0.08 + var(--a) * var(--w) * 0.03), calc(var(--a) * 30px)) rotateY(calc(var(--i) * 9deg)) rotateZ(calc(var(--i) * 2deg)); } }
+@keyframes show-sheen { from { background-position: 100% 0; } to { background-position: -30% 0; } }
+@keyframes show-words { to { transform: translateY(7svh) scale(0.95); } }
+@keyframes show-slide { from { transform: translateX(1.25rem); } }
+@keyframes show-tile { from { transform: perspective(900px) translateY(3.25rem) rotateX(-20deg) scale(0.94); } }
+@keyframes show-rise { from { transform: translateY(4rem) scale(0.95); } }
+@keyframes show-burst { to { transform: rotate(38deg) scale(1.15); } }
+/* show:end */
