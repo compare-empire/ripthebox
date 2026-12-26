@@ -64,7 +64,7 @@ test("the prepared files read back, every product links to a page of ours, and e
 
 test("Premium is a drop-down in the header on a computer and a list on a phone; the tools are noindex, static, and new every day", () => {
   assert.match(read("src/app/layout.tsx"), /<HeaderPremium \/>/);
-  assert.match(read("src/components/premium/HeaderPremium.tsx"), /<PremiumMenu [\s\S]*<PremiumMenuList /);
+  assert.match(read("src/components/premium/HeaderPremium.tsx"), /<PremiumMenu [^>]*extra=.*href="\/account"/);
   assert.match(read("src/app/premium/[tool]/page.tsx"), /robots: \{ index: false/);
   assert.match(read("src/app/premium/[tool]/page.tsx"), /export const dynamicParams = false/);
   assert.match(read(".github/workflows/sync.yml"), /npx tsx scripts\/gold\.ts[\s\S]*npm test[\s\S]*git add data public\/gold[\s\S]*Premium tool files are fresh/);
