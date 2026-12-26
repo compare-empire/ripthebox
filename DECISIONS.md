@@ -229,3 +229,12 @@ immediately enter the dashboard, and then within the dashboard, they have the op
   happen on the subscription the member already has, behind a second press that says what happens to the money. Never a second checkout.
   RiftCompare's `/api/sister-premium/plan` does the step and says which steps are open; a step it does not offer is not shown.
 - A Silver member sees the free top rows of the Gold tools, labelled so. Only shops' own prices and shop counts, as in the tools.
+
+## 2026-12-26: the Premium button on a phone
+
+Owner: "the premium button on mobile is still a bit glitchy". Tapped on every site in an iPhone browser. Rules that came out of it:
+
+- **An open menu survives a small scroll.** It used to shut after 3px, which is a thumb resting on the screen. It shuts after 80px of page scroll, a tap outside, Escape or a second tap on the button.
+- **On a phone the menu is a sheet from the header to the foot of the screen.** Its own list scrolls, never the page under it, and "See Premium plans" stays in reach above any bottom bar.
+- **A star button opens the same menu;** it does not jump to the plan page. The button never sits on another control or disappears on a common phone size.
+- Check it by tapping and scrolling at 360, 393 and 430px, not from a photo. `tests/premium-menu-phone.test.ts` pins the parts a test can read.
