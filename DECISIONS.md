@@ -249,3 +249,16 @@ Owner: "Premium is still super glitchy on mobile phones and also I don't want tw
 - `PremiumMenu` is now ONE link for everyone, the same width before and after the account answers (this browser remembers the last
   plan). For a visitor a tap opens the list; a member goes to the dashboard. A tap before the scripts arrive still leads there. The
   list hangs from `<body>` and on a phone is a sheet under the header with its own scroll. `tests/premium-menu-phone.test.ts`.
+
+## 2026-12-28 · Premium, quieter (owner)
+
+"i feel like premium has too much now and looks way too flashy. I want it more subtle and the same vibe as mtgstocks". Newer than, and in
+place of, the gradients, medals and graphics of 25 Dec. The same change on every site.
+
+- **Header:** plain "Premium" text with a small arrow. The menu is one column of about ten names, a line, then "See Premium plans". The other
+  tools are one press away, on the plan page, the dashboard and along the top of every tool.
+- **Plan page:** a headline, two lines, the billing switch and four flat cards. Only Gold has a solid button. The full comparison is folded under
+  the cards, and the questions are down to four. The art, the photo fan, the ribbon, the medals and "What's inside" are gone.
+- **Home page:** one tool, two real rows and two faded ones, one button. No tabs.
+- **Dashboard:** a plain heading, and the tools as a list of names.
+- Plans, prices, what each plan includes, checkout, and every address are unchanged. `tests/premium-quiet.test.ts` keeps the look.

@@ -8,7 +8,6 @@ export const PLAN_SITE = {
   name: SITE.name,
   headline: "Know when to buy, and when to wait",
   subline: "Daily price tools for the real boxes, packs and bundles behind our virtual ones, built from the real prices of independent US stores.",
-  independence: "We don't sell cards. Opening virtual boxes stays free for everyone.",
   plansHref: "/premium",
   toolHref: (id: string, _region?: string) => `/premium/${id}`,
   dataUrl: (market: string) => `/gold/gold-${market}.json`,
@@ -21,7 +20,7 @@ export const PLAN_SITE = {
   bullets: {
     bronze: ["Open every virtual box and pack", "A new daily pack", "Real card and box prices", "Top rows of every Premium tool"],
     silver: ["No pop-up ads", "One membership for all our sites with Premium", "200 price alerts on our price comparison sites", "Supports a free, independent site"],
-    gold: ["Everything in Silver", "Movers Board and Momentum Score", "Vanishing Stock and Price Gaps", "Floor Finder, Steady Climbers, Budget Risers", "Set Heat and Store Match-up", "CSV download of every list"],
+    gold: ["Everything in Silver", "Every price move, by day, week or month", "What is selling out, and what is at its lowest", "Stores priced well below the rest", "CSV download of every list"],
     diamond: ["Everything in Gold", "Your prices ranked against every rival", "Stock Gaps: what you should be selling", "Refreshed after every price import", "Verified mark on your store"],
   },
   compare: [
