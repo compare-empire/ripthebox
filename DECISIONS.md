@@ -262,3 +262,12 @@ place of, the gradients, medals and graphics of 25 Dec. The same change on every
 - **Home page:** one tool, two real rows and two faded ones, one button. No tabs.
 - **Dashboard:** a plain heading, and the tools as a list of names.
 - Plans, prices, what each plan includes, checkout, and every address are unchanged. `tests/premium-quiet.test.ts` keeps the look.
+
+## 2026-12-29 · Chase card odds guide, and scroll-driven blocks
+
+Bill, 29 Dec: new-year guides on every site, with scroll animations. `/guides/chase-card-odds-2026-sets` answers one question the box pages
+don't: for each 2026 set, the odds of its dearest card and what an even chance costs in boxes against the single. All worked out at build
+from the pack models and today's prices (`chaseRows`, `tests/chase-odds.test.ts`); no figure is typed in.
+
+- `src/lib/story.ts` and `src/app/story.css`: plain HTML and CSS scroll timelines, no script, readable without motion.
+- 2027 sets are named with their dates only. A set opens here when a named source has its pull rates, never before.
