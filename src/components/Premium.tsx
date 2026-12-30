@@ -1,5 +1,6 @@
 "use client";
 // The visitor's membership as this browser knows it, the header link, the account page and the no-pop-up gate (one file, client only).
+import { CheckInDot, DayBar } from "@/components/plans/DayBar";
 import { useEffect, useState, type ReactNode } from "react";
 import { emailSignInLink, codeFromHash, openBilling, readStored, refreshPremium, signInWithCode, trackPremium, untilLine, writeStored, type StoredPremium } from "@/lib/premium-member";
 import { TIER_NAME } from "@/lib/plans";
@@ -31,7 +32,7 @@ export function NoPopupsForPremium({ children }: { children: ReactNode }) {
 /** Header link: "Sign in", or "Account" for whoever is signed in. Premium has its own drop-down beside it (HeaderPremium.tsx). */
 export function AccountHeaderLink() {
   const p = usePremium();
-  return <a href="/account" className="acct-link">{p.status === "member" || p.status === "free" ? "Account" : "Sign in"}</a>;
+  return <a href="/account" className="acct-link">{p.status === "member" || p.status === "free" ? <>Account<CheckInDot pin /></> : "Sign in"}</a>;
 }
 
 export function SignInForm({ next }: { next?: string }) {
@@ -84,6 +85,7 @@ export function AccountPanel() {
   return (
     <>
       <p>Signed in as <strong>{p.info.who || "your account"}</strong>. {member ? <>You have <strong>{TIER_NAME[p.info.level ?? "silver"]}</strong>{p.info.until ? ` until ${untilLine(p.info.until)}` : ""}.</> : "You're on Bronze, the free plan."}</p>
+      <DayBar place="account" className="pl-daily-gap" />
       <p className="acct-plans">
         <a className="btn" href="/premium">{member ? "Your tools and plans" : "See the plans"}</a>
         {billed && (
