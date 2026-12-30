@@ -1,3 +1,4 @@
+import { DayBar } from "@/components/plans/DayBar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
@@ -44,6 +45,8 @@ export default function Home() {
         </nav>
       </section>
       <div className="home-flow" id="boxes">
+      {/* A free day of Premium for coming back (owner, 2026-12-30; components/plans/DayBar.tsx): one slim row, as tall in every state. */}
+      <DayBar place="home" className="pl-daily-home pl-daily-gap" />
       <DailyCard sets={dailySets()} />
       {games.map((g, gi) => (
         <Fragment key={g}>
