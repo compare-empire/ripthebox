@@ -64,6 +64,15 @@ export default function SetPage({ params }: { params: { set: string } }) {
     .slice(0, 12);
   const pools = [...chance.entries()].sort((a, b) => a[1] - b[1]);
 
+  const stores = d.box.stores ?? [];
+  const storeRow = (o: (typeof stores)[number]) => (
+    <tr key={o.source}>
+      <td>{o.name}</td>
+      <td className="n">{usd(o.cents)}</td>
+      <td><BuyLink href={storeUrl(o.url)} source={o.source} market="US" placement="where-store" paid={false}>link</BuyLink></td>
+    </tr>
+  );
+
   return (
     <>
       <p className="crumbs"><Link href="/" prefetch={false}>Boxes</Link> / {m.game}</p>
@@ -78,7 +87,7 @@ export default function SetPage({ params }: { params: { set: string } }) {
       <h2>Is the {m.set} {unit} worth it?</h2>
       <div className="facts">
         <div><span>Average pulls per {unit}, cards $1+</span><b>{usd0(boxEv)}</b><small>{usd0(boxAll)} counting bulk</small></div>
-        <div><span>Cheapest {unit} today</span><b>{usd0(price)}</b></div>
+        <div><span>{unit === "box" ? "Box" : "Bundle"} price today, from</span><b>{usd0(price)}</b></div>
         {casePrice != null && (
           <div><span>A whole case today</span><b>{usd0(casePrice)}</b>{perBox != null && <small>{usd0(perBox)} per {unit}</small>}</div>
         )}
@@ -93,7 +102,7 @@ export default function SetPage({ params }: { params: { set: string } }) {
       </p>
 
       <h2>Where to buy the {m.set} {unit}</h2>
-      {/* TCGplayer, then the eBay search, then the cheapest store: the order of every Compare Empire price table. */}
+      {/* TCGplayer, then the eBay search, then every store that has it, cheapest first: the order of every Compare Empire price table. */}
       <table className="rows">
         <tbody>
           <tr>
@@ -108,15 +117,15 @@ export default function SetPage({ params }: { params: { set: string } }) {
               <td><BuyLink href={ebay} source="ebay" market="US" placement="where-ebay" paid>link</BuyLink></td>
             </tr>
           )}
-          {d.box.cheapest && d.box.cheapest.source !== "tcgplayer" && (
-            <tr>
-              <td>{d.box.cheapest.name}</td>
-              <td className="n">{usd(d.box.cheapest.cents)}</td>
-              <td><BuyLink href={storeUrl(d.box.cheapest.url)} source={d.box.cheapest.source} market="US" placement="where-store" paid={false}>link</BuyLink></td>
-            </tr>
-          )}
+          {stores.slice(0, 10).map(storeRow)}
         </tbody>
       </table>
+      {stores.length > 10 && (
+        <details>
+          <summary>Show {stores.length - 10} more {stores.length === 11 ? "store" : "stores"}</summary>
+          <table className="rows"><tbody>{stores.slice(10).map(storeRow)}</tbody></table>
+        </details>
+      )}
       <p className="muted small">{d.box.sellers} US sellers had it in stock on {longDate(d.checked)}. Prices change; check the seller&apos;s page.</p>
       {kase && tcgCase && (
         <p className="small" data-place="rtb-case">

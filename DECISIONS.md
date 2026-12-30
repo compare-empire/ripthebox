@@ -298,3 +298,12 @@ Bill: "we need a better loyalty system [...] there should be like a progress bar
   account link says today's check-in is waiting.
 - Points are never given for pressing an eBay, Amazon or TCGplayer link: Amazon's programme bans it and eBay has not approved it.
 - `tests/day-bar.test.ts`.
+
+## 2026-12-30: Every store has a row, never only the cheapest one
+
+Bill: "we should not have like an area ... spotlighting the best price, like buy from, like cheapest at this site ... It should be like a
+non-biased price row where you have all the price rows, and we still just have eBay and TCG Play at the very top."
+
+- "Where to buy" showed TCGplayer, eBay and ONE store, the cheapest. The sync now keeps every in-stock US store's lowest price (`stores`), and
+  the table lists them all: ten, then "Show more". TCGplayer and eBay stay on top. The number box says "Box price today, from".
+- `tests/no-price-spotlight.test.ts`.
