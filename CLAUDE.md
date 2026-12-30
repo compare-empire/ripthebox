@@ -19,6 +19,8 @@ see the average box value against the cheapest box today. Built 2026-12-11 on TC
   A link's own picture (what Reddit, Discord and X draw) is a static file too, drawn once at the daily build from TCGplayer's photos
   (`src/lib/link-picture.tsx`, `tests/link-pictures.test.ts`): never drawn on request, never a cover without a real card or box.
   It goes out as a JPEG (`src/lib/jpeg.ts`), never as the PNG `next/og` writes: WhatsApp asks for under 600 KB.
+- **No best-price spotlight (owner, 2026-12-30):** the price table lists every in-stock US store (TCGplayer and eBay on top), never only the cheapest one;
+  no box, button, sentence or title names ONE store as the place to buy. `tests/no-price-spotlight.test.ts`.
 - Links: TCGplayer through Impact, eBay through EPN campaign 5339155912, sub id prefix `rtb-` (`src/lib/affiliate.ts`).
   At most ONE link to another Compare Empire site, in the footer.
 

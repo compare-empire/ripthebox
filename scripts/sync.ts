@@ -73,6 +73,7 @@ function sealed(setId: number, id: number): SealedPrice | null {
     market: e?.t?.Normal?.market ?? null,
     cheapest: rows[0] ?? null,
     sellers: new Set(rows.map((r) => r.source)).size,
+    stores: rows.filter((r, i) => r.source !== "tcgplayer" && rows.findIndex((x) => x.source === r.source) === i),
   };
 }
 

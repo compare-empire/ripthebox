@@ -40,6 +40,8 @@ export interface SealedPrice {
   /** Cheapest in-stock US seller (store or TCGplayer) */
   cheapest: { source: string; name: string; cents: number; url: string } | null;
   sellers: number;
+  /** Every in-stock independent US store with its own lowest price, cheapest first (owner, 2026-12-30: all the rows, never one store). */
+  stores?: { source: string; name: string; cents: number; url: string }[];
 }
 export interface SetData {
   slug: string;
