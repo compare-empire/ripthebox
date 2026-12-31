@@ -41,6 +41,8 @@ export interface RipSource {
   pools: Record<string, RipPool>;
   slots: RipSlot[];
   products: RipProduct[];
+  /** Where our own total starts counting: a dollar when left out, 0 on a site whose box value counts every card. */
+  floor?: number;
 }
 
 /** One visitor's own numbers. Anything left out is ours. */
@@ -65,6 +67,16 @@ export function copies(slots: RipSlot[]): Record<string, number> {
   const o: Record<string, number> = {};
   for (const s of slots) for (const p of s.picks) o[p.pool] = (o[p.pool] ?? 0) + p.w;
   return o;
+}
+
+/** One change to a visitor's numbers; null puts ours back. Null comes out when nothing of theirs is left. */
+export function change(e: Edits | null, k: "odds" | "packs" | "price", key: string, v: number | null): Edits | null {
+  const part = { ...(e?.[k] ?? {}) };
+  if (v == null) delete part[key];
+  else part[key] = v;
+  const n: Edits = { ...e, [k]: part };
+  if (!Object.keys(part).length) delete n[k];
+  return edited(n) ? n : null;
 }
 
 /** The pick a slot falls back to: its most common one. It takes whatever the others leave, so it is never typed in. */
@@ -186,7 +198,7 @@ export function applied(src: RipSource, e: Edits | null | undefined): Applied {
   return {
     mine: edited(e),
     slots: applyOdds(src.slots, e?.odds),
-    floor: e?.floor ?? BULK,
+    floor: e?.floor ?? src.floor ?? BULK,
     sell: e?.sell ?? 1,
     products: src.products.map((p) => ({ ...p, packs: e?.packs?.[p.key] ?? p.packs, price: e?.price?.[p.key] ?? p.price })),
   };

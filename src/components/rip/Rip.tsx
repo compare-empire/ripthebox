@@ -366,7 +366,7 @@ export function Rip({ src, money, sign, source, product, cardLink, boxLink, onEv
           {!fixed && (
             <div className="rp-hud">
               <div><span>Packs</span><b>{Math.min(opened + (seen.length || (phase === "cards" && idx < (cur?.length ?? 0)) ? 1 : 0), P.packs)}<small>/{P.packs}</small></b></div>
-              <div className="rp-hud-v"><span>Your pulls, {floorText}</span><Roll cents={Math.round(shownReal)} money={money} /><small>{now.sell < 1 ? `at ${Math.round(now.sell * 100)}% of market` : `${money(shownTotal)} with bulk`}</small></div>
+              <div className="rp-hud-v"><span>Your pulls, {floorText}</span><Roll cents={Math.round(shownReal)} money={money} /><small>{now.sell < 1 ? `at ${Math.round(now.sell * 100)}% of market` : now.floor > 0 ? `${money(shownTotal)} with bulk` : "\u00a0"}</small></div>
               <div className="rp-hud-p"><span>{edits?.price?.[P.key] != null ? "You pay" : `Real ${unit}`}</span><b>{price != null ? money(price) : "no price yet"}</b></div>
               {price ? <div className="rp-meter" aria-hidden><i className={shownReal >= price ? "up" : ""} style={{ transform: `scaleX(${Math.min(1, shownReal / price)})` }} /></div> : null}
             </div>

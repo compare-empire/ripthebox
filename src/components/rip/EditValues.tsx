@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { applied, copies, edited, editable, mostCopies, packValue, rateText, trim, type Edits, type RipSource } from "./kit";
+import { applied, change, copies, edited, editable, mostCopies, packValue, rateText, trim, type Edits, type RipSource } from "./kit";
 import "./rip.css";
 
 const SPAN = Math.log(20); // the slider runs from 20 times rarer to 20 times more common
@@ -134,14 +134,7 @@ function Panel({ src, product, edits, onChange, money, sign, source, title, clos
   const avg = packValue(src, now.slots, now.floor, now.sell) * p.packs;
   const mine = edited(edits);
 
-  const put = (k: "odds" | "packs" | "price", key: string, v: number | null) => {
-    const part = { ...(edits?.[k] ?? {}) };
-    if (v == null) delete part[key];
-    else part[key] = v;
-    const n: Edits = { ...edits, [k]: part };
-    if (!Object.keys(part).length) delete n[k];
-    onChange(edited(n) ? n : null);
-  };
+  const put = (k: "odds" | "packs" | "price", key: string, v: number | null) => onChange(change(edits, k, key, v));
   const one = (k: "floor" | "sell", v: number | null) => {
     const n: Edits = { ...edits };
     if (v == null) delete n[k];
