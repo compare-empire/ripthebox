@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { bundleRows, boxRows, GUIDES, guideBySlug, guidePhotos, guideSharePhoto, type Guide } from "@/lib/guides";
+import { ChaseOdds, chaseFaq } from "./ChaseOdds";
+import { bundleRows, CHASE_GUIDE, boxRows, GUIDES, guideBySlug, guidePhotos, guideSharePhoto, type Guide } from "@/lib/guides";
 import { checkedDate } from "@/lib/data";
 import { longDate, usd, usd0 } from "@/lib/format";
 import { SITE } from "@/lib/site";
@@ -114,7 +115,7 @@ function WorthOpening({ g }: { g: Guide }) {
         <li><b>Selling costs money.</b> Market price is what cards list for; after fees and postage you get less.</li>
       </ul>
       <h2>If you want one card</h2>
-      <p>Buy the single. Each box page lists the set&apos;s chase cards with their price today, and the odds of pulling each. Want to feel the rip anyway? <Link href="/" prefetch={false}>Open any box for free</Link>. Pokémon fans deciding between a box and a bundle: see <Link href="/guides/pokemon-booster-box-vs-booster-bundle" prefetch={false}>box vs bundle</Link>.</p>
+      <p>Buy the single. <Link href={`/guides/${CHASE_GUIDE}`} prefetch={false}>The odds of pulling each 2026 set&apos;s dearest card</Link> show why. Each box page lists the set&apos;s chase cards with their price today, and the odds of pulling each. Want to feel the rip anyway? <Link href="/" prefetch={false}>Open any box for free</Link>. Pokémon fans deciding between a box and a bundle: see <Link href="/guides/pokemon-booster-box-vs-booster-bundle" prefetch={false}>box vs bundle</Link>.</p>
       <Faq g={g} faq={faq} />
     </>
   );
@@ -178,5 +179,6 @@ function BoxVsBundle({ g }: { g: Guide }) {
 export default function GuidePage({ params }: { params: { slug: string } }) {
   const g = guideBySlug(params.slug);
   if (!g) notFound();
+  if (g.slug === CHASE_GUIDE) return (<><Head g={g} /><ChaseOdds /><Faq g={g} faq={chaseFaq()} /></>);
   return g.slug === "which-booster-box-is-worth-opening" ? <WorthOpening g={g} /> : <BoxVsBundle g={g} />;
 }

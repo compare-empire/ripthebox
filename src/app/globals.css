@@ -307,4 +307,8 @@ body { background-image: radial-gradient(56% 100% at 50% 0%, rgb(var(--show-1) /
 @keyframes show-rise { from { transform: translateY(4rem) scale(0.95); } }
 @keyframes show-burst { to { transform: rotate(38deg) scale(1.15); } }
 /* show:end */
+
+/* Scroll-driven blocks in guides (story.css) take the site's own colours. */
+.st{--st-accent:var(--acc);--st-page:var(--bg)}
+.st-bars{max-width:72ch}.st-bars p{max-width:none}
 .mineline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}

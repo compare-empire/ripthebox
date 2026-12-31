@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./story.css";
 import "./takeover-kit.css";
 import "@/components/plans/plans.css";
 import "@/components/plans/member.css";
