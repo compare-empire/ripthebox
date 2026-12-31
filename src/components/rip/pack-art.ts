@@ -6,6 +6,9 @@ export interface ArtSpec {
   cards: number;
   a: string;
   b: string;
+  /** The back of the wrapper: whose opener this is. */
+  back: string;
+  site: string;
 }
 
 /** Where the tear line sits, as a share of the height from the top (the WebGL pack splits its geometry here). */
@@ -151,11 +154,12 @@ export function drawPackArt(cv: HTMLCanvasElement, s: ArtSpec, side: "front" | "
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(255,255,255,0.85)";
     ctx.font = `900 64px system-ui, sans-serif`;
-    ctx.fillText("RIP THE BOX", W / 2, H * 0.45);
+    ctx.font = `900 ${fit(ctx, s.back, W - 110, 64)}px system-ui, sans-serif`;
+    ctx.fillText(s.back, W / 2, H * 0.45);
     ctx.font = `600 28px system-ui, sans-serif`;
     ctx.fillStyle = "rgba(255,255,255,0.7)";
     ctx.fillText("Every card priced at today's market", W / 2, H * 0.52);
-    ctx.fillText("ripthebox.com", W / 2, H * 0.56);
+    ctx.fillText(s.site, W / 2, H * 0.56);
   }
   return cv;
 }

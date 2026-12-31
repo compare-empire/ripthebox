@@ -16,7 +16,8 @@ test("the case is the box's exact '<box name> Case' in the same TCGplayer set, a
 
 test("the set page shows the case price and a 'Rip a whole case' line with tagged TCGplayer and eBay links", () => {
   const page = read("src/app/[set]/page.tsx");
-  assert.match(page, /A whole case today/);
+  assert.match(read("src/components/BoxFacts.tsx"), /A whole case today/);
+  assert.match(page, /<BoxFacts [^>]*casePrice=\{casePrice\}/);
   assert.match(page, /perBox = kase\?\.boxes && casePrice/);
   assert.match(page, /Rip a whole case/);
   assert.match(page, /placement="case-tcgplayer"/);

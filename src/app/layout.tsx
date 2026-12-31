@@ -4,6 +4,7 @@ import "./takeover-kit.css";
 import "@/components/plans/plans.css";
 import "@/components/plans/member.css";
 import "@/components/premium/header-premium.css";
+import "@/components/plans/day-bar.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/react";

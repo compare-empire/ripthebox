@@ -1,16 +1,19 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { HoloCard, lightAt } from "./Card";
-import type { Tier } from "@/lib/model";
+import type { Tier } from "./kit";
 import * as sfx from "./sfx";
 
-export interface StackCard { key: string; src: string; name: string; tier: Tier; slot: string }
+export interface StackCard { key: string; src?: string | null; name: string; tier: Tier; slot: string; /** A hit: it comes up face down, and a tap turns it over. */ secret?: boolean }
 
 /** The pulled cards in the hand, face up. Swipe (or tap) the front card away to see the next; drag it down slowly to
- *  edge the card behind it, as you would with a real pack. The rarest slots come last. */
-export function Stack({ cards, index, onNext, onEdge }: {
+ *  edge the card behind it, as you would with a real pack. The rarest slots come last, and a hit comes up face down. */
+export function Stack({ cards, index, turned, onTurn, onNext, onEdge }: {
   cards: StackCard[];
   index: number;
+  /** The front card has been turned over (only a `secret` card asks). */
+  turned: boolean;
+  onTurn: () => void;
   onNext: () => void;
   onEdge?: () => void;
 }) {
@@ -27,6 +30,13 @@ export function Stack({ cards, index, onNext, onEdge }: {
     el.style.transform = "";
     edged.current = false;
   }, [index]);
+
+  const hidden = !!cards[index]?.secret && !turned;
+  const turn = (el: HTMLElement) => {
+    el.style.transition = "transform .45s cubic-bezier(.2,1.5,.4,1)";
+    el.style.transform = "";
+    onTurn();
+  };
 
   const pose = (el: HTMLElement, dx: number, dy: number) => {
     el.style.transform = `translate3d(${dx}px, ${dy}px, 40px) rotate(${dx * 0.05}deg) rotateY(${dx * 0.06}deg) rotateX(${-dy * 0.035}deg)`;
@@ -63,7 +73,7 @@ export function Stack({ cards, index, onNext, onEdge }: {
     s.lt = now;
     pose(el, x, y);
     const r = el.getBoundingClientRect();
-    lightAt(el.querySelector(".hc") as HTMLElement, Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)));
+    lightAt(el.querySelector(".rp-hc") as HTMLElement, Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)));
     if (!edged.current && y > 40 && Math.abs(x) < 60) {
       edged.current = true;
       onEdge?.();
@@ -76,7 +86,8 @@ export function Stack({ cards, index, onNext, onEdge }: {
     g.current = null;
     const dt = performance.now() - s.t0;
     const dist = Math.hypot(s.x, s.y);
-    lightAt(el.querySelector(".hc") as HTMLElement, 0.5, 0.5, true);
+    lightAt(el.querySelector(".rp-hc") as HTMLElement, 0.5, 0.5, true);
+    if (hidden && (dist < 8 || Math.abs(s.x) > 60)) return turn(el);
     if (dist < 8 && dt < 350) return throwCard(-1, 0); // a tap
     if (Math.abs(s.x) > 100 || (Math.abs(s.vx) > 0.6 && Math.abs(s.x) > 30)) return throwCard(s.x, s.y);
     el.style.transition = "transform .45s cubic-bezier(.2,1.5,.4,1)";
@@ -85,19 +96,20 @@ export function Stack({ cards, index, onNext, onEdge }: {
   const key = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight" || e.key === "ArrowLeft") {
       e.preventDefault();
+      if (hidden) return onTurn();
       throwCard(e.key === "ArrowRight" ? 1 : -1, 0);
     }
   };
 
   const rest = cards.slice(index, index + 4);
   return (
-    <div className="stack" aria-live="polite">
+    <div className="rp-stack" aria-live="polite">
       {rest
         .map((c, i) => (
           <div
             key={c.key}
             ref={i === 0 ? top : undefined}
-            className={`slot ${i === 0 ? "front" : ""}`}
+            className={`rp-slot ${i === 0 ? "front" : ""}`}
             style={{ zIndex: 10 - i, ["--i" as string]: i }}
             onPointerDown={i === 0 ? down : undefined}
             onPointerMove={i === 0 ? move : undefined}
@@ -105,14 +117,14 @@ export function Stack({ cards, index, onNext, onEdge }: {
             onPointerCancel={i === 0 ? up : undefined}
             tabIndex={i === 0 ? 0 : -1}
             onKeyDown={i === 0 ? key : undefined}
-            aria-label={i === 0 ? `${c.name}. Swipe or press Enter for the next card.` : undefined}
+            aria-label={i === 0 ? (hidden ? "A hit, face down. Press Enter to turn it over." : `${c.name || "A common card"}. Swipe or press Enter for the next card.`) : undefined}
           >
-            <HoloCard src={c.src} alt={i === 0 ? c.name : ""} tier={c.tier} tilt={i === 0} className={i === 0 ? "reveal" : ""} />
+            <HoloCard src={c.src} alt={i === 0 && !hidden ? c.name : ""} tier={c.tier} tilt={i === 0} back={!!c.secret && (i > 0 || !turned)} className={i === 0 && !hidden ? "reveal" : ""} />
           </div>
         ))
         .reverse()}
       {flying && (
-        <div className="slot flying" style={{ ["--fx" as string]: `${flying.dx}px`, ["--fy" as string]: `${flying.dy}px`, ["--fr" as string]: `${flying.rot}deg`, zIndex: 20 }}>
+        <div className="rp-slot flying" style={{ ["--fx" as string]: `${flying.dx}px`, ["--fy" as string]: `${flying.dy}px`, ["--fr" as string]: `${flying.rot}deg`, zIndex: 20 }}>
           <HoloCard src={cards.find((c) => c.key === flying.key)!.src} alt="" tier={cards.find((c) => c.key === flying.key)!.tier} tilt={false} />
         </div>
       )}

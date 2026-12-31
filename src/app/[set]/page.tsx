@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Opener, type Product } from "@/components/Opener";
+import { BoxFacts, RateTable } from "@/components/BoxFacts";
 import { BuyLink } from "@/components/BuyLink";
+import { poolLabel } from "@/lib/rip-source";
 import { boxPrice, liveSets, setBySlug } from "@/lib/data";
-import { BULK_CENTS, beatRate, packEv, poolMean, poolOdds } from "@/lib/model";
-import { cardImage, longDate, odds, usd, usd0 } from "@/lib/format";
+import { BULK_CENTS, beatRate, packEv, poolOdds } from "@/lib/model";
+import { cardImage, longDate, usd } from "@/lib/format";
 import { ebaySearchUrl, storeUrl, subId, tcgplayerUrl } from "@/lib/affiliate";
 
 export const dynamicParams = false;
@@ -52,17 +54,21 @@ export default function SetPage({ params }: { params: { set: string } }) {
 
   // Rarity odds per pack: the chance a pack holds at least one card from each pool.
   const chance = poolOdds(m);
-  const rarityOf = (k: string) => {
-    const def = m.pools[k];
-    const extra = def.has ? ` ${def.has.replace(/[()]/g, "")}` : def.printing === "Foil" ? " foil" : "";
-    return `${def.rarity.join("/")}${extra}`;
-  };
+  const rarityOf = (k: string) => poolLabel(m, k);
   const chase = Object.entries(d.pools)
     .filter(([k]) => (chance.get(k) ?? 1) < 0.5)
     .flatMap(([k, rows]) => rows.map((r) => ({ r, k })))
     .sort((a, b) => b.r[3] - a.r[3])
     .slice(0, 12);
-  const pools = [...chance.entries()].sort((a, b) => a[1] - b[1]);
+
+  const stores = d.box.stores ?? [];
+  const storeRow = (o: (typeof stores)[number]) => (
+    <tr key={o.source}>
+      <td>{o.name}</td>
+      <td className="n">{usd(o.cents)}</td>
+      <td><BuyLink href={storeUrl(o.url)} source={o.source} market="US" placement="where-store" paid={false}>link</BuyLink></td>
+    </tr>
+  );
 
   return (
     <>
@@ -76,24 +82,10 @@ export default function SetPage({ params }: { params: { set: string } }) {
       <Opener m={m} d={d} products={products} />
 
       <h2>Is the {m.set} {unit} worth it?</h2>
-      <div className="facts">
-        <div><span>Average pulls per {unit}, cards $1+</span><b>{usd0(boxEv)}</b><small>{usd0(boxAll)} counting bulk</small></div>
-        <div><span>Cheapest {unit} today</span><b>{usd0(price)}</b></div>
-        {casePrice != null && (
-          <div><span>A whole case today</span><b>{usd0(casePrice)}</b>{perBox != null && <small>{usd0(perBox)} per {unit}</small>}</div>
-        )}
-        <div><span>{unit === "box" ? "Boxes" : "Bundles"} that pull more than that</span><b>{Math.round(beat * 100)}%</b></div>
-      </div>
-      <p>
-        {boxEv >= price
-          ? `On average one ${m.set} ${unit} pulls ${usd0(boxEv - price)} more than it costs, but the average is pulled up by a few very rare cards: ${Math.round(beat * 100)}% of the ${unit === "box" ? "boxes" : "bundles"} we opened in 4,000 tries beat the price.`
-          : `On average one ${m.set} ${unit} pulls ${usd0(price - boxEv)} less than it costs. Only ${Math.round(beat * 100)}% of the ${unit === "box" ? "boxes" : "bundles"} we opened in 4,000 tries beat the price, so if you want one card, buying it is usually cheaper.`}{" "}
-        We count only cards worth $1 or more: a bulk common at 20 cents is not money anyone gets for it. Counting every card at market
-        the average is {usd0(boxAll)}. These are TCGplayer market prices; selling cards yourself brings in less after fees and postage.
-      </p>
+      <BoxFacts m={m} d={d} products={products} ours={{ ev: boxEv, all: boxAll, beat }} casePrice={casePrice} perBox={perBox} />
 
       <h2>Where to buy the {m.set} {unit}</h2>
-      {/* TCGplayer, then the eBay search, then the cheapest store: the order of every Compare Empire price table. */}
+      {/* TCGplayer, then the eBay search, then every store that has it, cheapest first: the order of every Compare Empire price table. */}
       <table className="rows">
         <tbody>
           <tr>
@@ -108,15 +100,15 @@ export default function SetPage({ params }: { params: { set: string } }) {
               <td><BuyLink href={ebay} source="ebay" market="US" placement="where-ebay" paid>link</BuyLink></td>
             </tr>
           )}
-          {d.box.cheapest && d.box.cheapest.source !== "tcgplayer" && (
-            <tr>
-              <td>{d.box.cheapest.name}</td>
-              <td className="n">{usd(d.box.cheapest.cents)}</td>
-              <td><BuyLink href={storeUrl(d.box.cheapest.url)} source={d.box.cheapest.source} market="US" placement="where-store" paid={false}>link</BuyLink></td>
-            </tr>
-          )}
+          {stores.slice(0, 10).map(storeRow)}
         </tbody>
       </table>
+      {stores.length > 10 && (
+        <details>
+          <summary>Show {stores.length - 10} more {stores.length === 11 ? "store" : "stores"}</summary>
+          <table className="rows"><tbody>{stores.slice(10).map(storeRow)}</tbody></table>
+        </details>
+      )}
       <p className="muted small">{d.box.sellers} US sellers had it in stock on {longDate(d.checked)}. Prices change; check the seller&apos;s page.</p>
       {kase && tcgCase && (
         <p className="small" data-place="rtb-case">
@@ -147,18 +139,7 @@ export default function SetPage({ params }: { params: { set: string } }) {
       </ul>
 
       <h2>{m.set} pull rates</h2>
-      <table className="rows dense">
-        <thead><tr><th>Rarity</th><th className="n">Chance per pack</th><th className="n">Average card</th></tr></thead>
-        <tbody>
-          {pools.map(([k, w]) => (
-            <tr key={k}>
-              <td>{rarityOf(k)}</td>
-              <td className="n">{w >= 0.999 ? "every pack" : odds(w)}</td>
-              <td className="n">{usd(poolMean(d.pools[k]))}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <RateTable m={m} d={d} products={products} />
       <p className="small">
         Source: <a href={m.source.url} rel="nofollow noopener" target="_blank">{m.source.label}</a>
         {m.source.kind === "community" ? " (an estimate, not official)." : " (official)."}
