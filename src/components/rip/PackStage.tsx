@@ -94,7 +94,7 @@ export const PackStage = forwardRef<PackStageApi, { spec: ArtSpec; pack: number;
     return () => { clearTimeout(t); io.disconnect(); };
   }, [mode, live]);
 
-  const width = () => (mode === "gl" ? gl.current!.metrics().width : (wrap.current?.querySelector(".flatpack") as HTMLElement | null)?.offsetWidth ?? 200);
+  const width = () => (mode === "gl" ? gl.current!.metrics().width : (wrap.current?.querySelector(".rp-flatpack") as HTMLElement | null)?.offsetWidth ?? 200);
 
   const setP = (p: number, dir: 1 | -1) => {
     if (mode === "gl") {
@@ -172,7 +172,7 @@ export const PackStage = forwardRef<PackStageApi, { spec: ArtSpec; pack: number;
   return (
     <div
       ref={wrap}
-      className={`packstage ${mode} ${show ? "" : "hid"}`}
+      className={`rp-packstage ${mode} ${show ? "" : "hid"}`}
       aria-hidden={!show}
       onPointerDown={down}
       onPointerMove={move}
@@ -184,15 +184,15 @@ export const PackStage = forwardRef<PackStageApi, { spec: ArtSpec; pack: number;
     >
       <canvas ref={canvas} className={mode === "flat" ? "off" : ""} />
       {mode === "flat" && flat.art && (
-        <div className={`flatpack ${flat.down ? "down" : ""}`}>
-          <div className="fp-body" style={{ backgroundImage: `url(${flat.art})`, clipPath: `inset(${TEAR_V * 100}% 0 0 0)` }} />
-          <div className="fp-cap" style={{ backgroundImage: `url(${flat.art})`, clipPath: `inset(0 0 ${(1 - TEAR_V) * 100}% 0)`, ...capStyle }} />
+        <div className={`rp-flatpack ${flat.down ? "down" : ""}`}>
+          <div className="rp-fp-body" style={{ backgroundImage: `url(${flat.art})`, clipPath: `inset(${TEAR_V * 100}% 0 0 0)` }} />
+          <div className="rp-fp-cap" style={{ backgroundImage: `url(${flat.art})`, clipPath: `inset(0 0 ${(1 - TEAR_V) * 100}% 0)`, ...capStyle }} />
         </div>
       )}
       {hint && mode !== "loading" && (
-        <div className="tearhint" aria-hidden>
-          <span className="finger" />
-          <span className="txt">Swipe across the top to tear it open</span>
+        <div className="rp-tearhint" aria-hidden>
+          <span className="rp-finger" />
+          <span className="rp-txt">Swipe across the top to tear it open</span>
         </div>
       )}
     </div>
