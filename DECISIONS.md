@@ -317,3 +317,16 @@ Every feature was told twice before the plans, and the plans started more than s
 - The scroll show keeps the list of its features in view and changes only what is inside one still card. One feature leaves before the next arrives, and each
   takes about half a screen of scroll. A screen under 620px high, no scripts or reduced motion: plain cards one under the other.
 - `PremiumShow.tsx` and `show.css` are the same files on every site (OP Compare's import differs). `tests/premium-open.test.ts` pins the order.
+
+## 2026-12-31: Edit values, and one opener for every card site
+
+Bill: "there should be like a little button where it says like edit values, like where you can edit like the odds and stuff, and adjust the calculators
+based on people's own odds. Even though we have the defaults", and "make it feel like a real pack opening experience ... for all of our TCG websites".
+
+- `src/components/rip/` is the opener (box on the counter, tear, deal, turn a hit over yourself, best pulls) and the Edit values sheet. It is the SAME FILES in
+  every card site with a simulator; `src/lib/rip-source.ts` and `Opener.tsx` are this site's own adapter. Change it here first, then copy the folder.
+- Our values never change: a visitor's own odds, packs, price, smallest counted card and selling share are kept beside them in their browser only
+  (`rip:mine:<set>`), always called "Your values", with ours next to each and one button back. Every slot still holds exactly one card: the common
+  fallback of each slot takes up the difference (`applyOdds`, `tests/rip-kit.test.ts`).
+- The HTML and structured data carry our values only. The set page's facts and odds table follow the visitor's in the browser (`BoxFacts.tsx`).
+- A shared box replays with the sender's odds. The daily pack is always our odds, the same for everyone.
