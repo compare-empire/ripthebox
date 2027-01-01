@@ -1,3 +1,4 @@
+import { PremiumLine } from "@/components/plans/PremiumLine";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -110,6 +111,7 @@ export default function SetPage({ params }: { params: { set: string } }) {
         </details>
       )}
       <p className="muted small">{d.box.sellers} US sellers had it in stock on {longDate(d.checked)}. Prices change; check the seller&apos;s page.</p>
+      <PremiumLine at="item" />
       {kase && tcgCase && (
         <p className="small" data-place="rtb-case">
           Rip a whole case: {kase.name}{casePrice != null ? `, ${kase.cheapest ? "from" : "market"} ${usd(casePrice)}` : ""}{" "}
