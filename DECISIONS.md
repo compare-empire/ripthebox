@@ -339,3 +339,14 @@ based on people's own odds. Even though we have the defaults", and "make it feel
   fallback of each slot takes up the difference (`applyOdds`, `tests/rip-kit.test.ts`).
 - The HTML and structured data carry our values only. The set page's facts and odds table follow the visitor's in the browser (`BoxFacts.tsx`).
 - A shared box replays with the sender's odds. The daily pack is always our odds, the same for everyone.
+
+## 2027-01-01: 20% off the first year of Premium until 10 January (owner)
+
+Owner: "lets give a new year discount for premium".
+
+- 20% off the first 12 months of a new Silver or Gold plan, monthly or yearly, after the free trial. Silver US$4.79 a month or US$39.99 a
+  year, Gold US$7.99 or US$63.99, then the normal price. Not Diamond, not passes, not a member's change of plan.
+- It ends at midnight US Pacific after 10 January 2027 and switches itself off (`lib/premium-sale.ts`, the same file on every site). Pages
+  are stored for hours, so the browser reads the clock (`components/plans/sale.tsx`).
+- Why 20%: it brings back last year's yearly price without going under what members who joined before 1 January pay.
+- RiftCompare's checkout takes it off for this site, so this must not go live before RiftCompare's. `tests/premium-sale.test.ts`.
