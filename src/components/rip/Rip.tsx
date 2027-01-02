@@ -450,7 +450,7 @@ export function Rip({ src, money, sign, source, product, cardLink, boxLink, onEv
                 </p>
                 <div className="rp-acts">
                   <button type="button" className="rp-btn" onClick={share}>{copied ? "Link copied" : `Share this ${unit}`}</button>
-                  {boxLink?.(P.key) && <a className="rp-btn" target="_blank" rel="sponsored nofollow noopener" {...boxLink(P.key)}>Buy the real {unit}</a>}
+                  {boxLink?.(P.key) && <a className="rp-btn" target="_blank" rel="sponsored nofollow noopener" {...boxLink(P.key)}>View deal on the real {unit}</a>}
                 </div>
               </div>
             )}
@@ -476,7 +476,7 @@ export function Rip({ src, money, sign, source, product, cardLink, boxLink, onEv
                     <HoloCard src={x.card.img} alt={x.card.name} tier={tierFor(x)} />
                     <span className="rp-pr">{money(x.card.cents)}</span>
                     <span className="rp-nm">{x.card.name}</span>
-                    {link && <a target="_blank" rel="sponsored nofollow noopener" {...link}>Buy it</a>}
+                    {link && <a target="_blank" rel="sponsored nofollow noopener" {...link}>View deal</a>}
                   </li>
                 );
               })}

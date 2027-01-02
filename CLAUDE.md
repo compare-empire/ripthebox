@@ -12,14 +12,14 @@ see the average box value against the cheapest box today. Built 2026-12-11 on TC
 - **Data only from our own public files, by TCGplayer id**: card prices from `Specifxx/tcgsinglesdb` `data/cards`, box prices
   from `Specifxx/tcgcompare` `data/public` (`scripts/sync.ts`). Never visit a store, never match by title, never a database.
   Never edit `data/` by hand.
-- **Never an eBay price** (eBay is a tagged search row), never a converted price, US sellers only for box prices.
+- **Never an eBay or Amazon price** (both are tagged search rows), never a converted price, US sellers only for box prices.
 - **It is a game, not gambling**: nothing to pay, nothing to win. Say market prices are before fees.
 - **Static only**: `generateStaticParams` + `dynamicParams = false`, no `revalidate`, no request reads, `prefetch={false}`,
   the opener runs in the browser (`tests/cost-rules.test.ts`). No image server: share is text + link with a replay seed.
   A link's own picture (what Reddit, Discord and X draw) is a static file too, drawn once at the daily build from TCGplayer's photos
   (`src/lib/link-picture.tsx`, `tests/link-pictures.test.ts`): never drawn on request, never a cover without a real card or box.
   It goes out as a JPEG (`src/lib/jpeg.ts`), never as the PNG `next/og` writes: WhatsApp asks for under 600 KB.
-- **No best-price spotlight (owner, 2026-12-30):** the price table lists every in-stock US store (TCGplayer and eBay on top), never only the cheapest one;
+- **No best-price spotlight (owner, 2026-12-30):** the price table lists every in-stock US store (TCGplayer, eBay and Amazon on top), never only the cheapest one;
   no box, button, sentence or title names ONE store as the place to buy. `tests/no-price-spotlight.test.ts`.
 - Links: TCGplayer through Impact, eBay through EPN campaign 5339155912, sub id prefix `rtb-` (`src/lib/affiliate.ts`).
   At most ONE link to another Compare Empire site, in the footer.
@@ -36,6 +36,13 @@ a generic illustration or AI art. `tests/guide-photos.test.ts`.
 Production builds only a commit whose SUBJECT carries `[deploy]` (`scripts/vercel-ignore-build.sh`). The daily data commit
 (`data: daily prices [deploy]`) is the one build a day. "Push to prod" means land on `main` and ride it. `claude/*` branches
 never deploy.
+
+## Three rows first, one button (owner, 2027-01-02)
+
+"CAN WE MAKE THE BUTTON THE SAME - View Deal ... ALL OTHER VIEW DEALS SHOULD BE GREY - BUT THE EBAY AND TCG PLAYER AND AMAZON ONES ARE GREEN"; "EVEN IF THERE ISNT A
+PRICE - THE TOP THREE ROWS SHOULD BE 1. TCGPLAYER, 2. EBAY, 3. AMAZON - AND IF THERE IS NO PRICE JUST MAKE THE BUTTON SAY "CHECK ON XXX"". Every price table opens with
+those three rows, always. A price: "View deal". None: a tagged search with "Check on TCGplayer / eBay / Amazon" and no number. Those three buttons are green, every other
+store's is grey (`lib/buy-button.ts`). Never an eBay or Amazon price here. `tests/three-rows.test.ts`.
 
 ## Checks
 

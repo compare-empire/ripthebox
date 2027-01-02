@@ -98,6 +98,12 @@ p{margin:0 0 12px;max-width:72ch}
 table.rows{width:100%;border-collapse:collapse;max-width:640px}
 .rows th,.rows td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}.rows th{font-size:13px;color:var(--mut);font-weight:600}
 .rows .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* TCGplayer, eBay and Amazon green, every other store grey (owner, 2027-01-02) */
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:42px;min-width:96px;padding:6px 12px;border-radius:10px;font-weight:700;font-size:14px;line-height:1.2;text-align:center;text-decoration:none}
+.go.btn-buy{background:#15803d;color:#fff}.go.btn-buy:hover{background:#166534;color:#fff}
+.go.btn-store{background:#2c3547;color:var(--ink)}.go.btn-store:hover{background:#3a455b;color:var(--ink)}
+.rows td:last-child:has(.go){text-align:right}.chase .go{margin-top:auto}
+@media(max-width:480px){.rows td .go{max-width:98px;min-width:88px;padding:6px 8px}}
 .chase{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .chase li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:3px}
 .chase img{width:100%;height:auto;aspect-ratio:5/7;object-fit:contain;border-radius:6px;background:#0b0f18}
