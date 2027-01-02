@@ -7,7 +7,7 @@ import "@/components/premium/header-premium.css";
 import "@/components/plans/day-bar.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Analytics } from "@vercel/analytics/react";
+import { HumanAnalytics } from "@/components/HumanAnalytics";
 import { ClickTracker } from "@/components/BuyLink";
 import { HeaderPremium } from "@/components/premium/HeaderPremium";
 import { AccountHeaderLink, NoPopupsForPremium } from "@/components/Premium";
@@ -69,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
         <ClickTracker />
-        <Analytics />
+        <HumanAnalytics />
         {/* The takeover pop-up (owner, 2026-12-16): browser only (SiteTakeover.tsx, lib/takeover-kit.ts). */}
         <NoPopupsForPremium>
           <SiteTakeover />
