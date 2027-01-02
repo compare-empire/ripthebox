@@ -401,3 +401,15 @@ Bill, 2 January 2027: "EVEN IF THERE ISNT A PRICE - THE TOP THREE ROWS SHOULD BE
 - The buy table's "link" text, "Buy the card" and "Buy it" are "View deal" too.
 - Amazon is a tagged search with no price of its own, and the footer now carries Amazon's own disclosure line, which its terms ask for.
 - One button, two colours, same words: `lib/buy-button.ts`, pinned by `tests/three-rows.test.ts`.
+
+## 2027-01-02: Visitor counting starts when a person does something
+
+Bill: "whats going on today? This is a huge issue can we fix please? I cant sustain this amount of cost"; "make sure you fix the other sites too". On 1 January a fleet of
+robots running real Chrome opened some 200,000 TCG Prices card pages; each fired paid Vercel Web Analytics events, US$25 in a day. Of its sampled visits 73,000
+loaded a page and 177 ever moved a mouse, scrolled, tapped or typed.
+
+- `components/HumanAnalytics.tsx` and `lib/human-visit.ts` (the same files on every site) load Vercel's script only at the first real tap, key, scroll or mouse
+  move. What came before (the page view, its source, test exposures) is held and sent then. A tab sends at most 300 events.
+- Nobody is blocked and no link, tag, price or page waits for it. A person who leaves without touching anything is no longer counted, so visitor numbers step down
+  on the day this goes live; buy clicks do not. Compare rates across that day with care.
+- `tests/human-analytics.test.ts` fails a bare `<Analytics>`.
