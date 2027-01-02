@@ -61,3 +61,16 @@ export function storeUrl(url: string): string {
 export function rowUrl(source: string, url: string, sub: string): string {
   return source === "tcgplayer" ? tcgplayerUrl(url, sub) : storeUrl(url);
 }
+
+// Amazon (owner, 2027-01-02: TCGplayer, eBay and Amazon open every price table, with or without a price): a tagged search of the market's own
+// Amazon, never a price. A tag earns only on its own store. Singapore has no Associates programme, so no row there.
+const AMAZON_STORE: Partial<Record<Market, { host: string; tag: string }>> = {
+  US: { host: "www.amazon.com", tag: "riftcompare-20" },
+  AU: { host: "www.amazon.com.au", tag: "compareempire-22" },
+  UK: { host: "www.amazon.co.uk", tag: "compareempi03-21" },
+  CA: { host: "www.amazon.ca", tag: "compareempire-20" },
+};
+export function amazonSearchUrl(query: string, market: Market): string | null {
+  const s = AMAZON_STORE[market];
+  return s ? `https://${s.host}/s?k=${encodeURIComponent(query)}&tag=${encodeURIComponent(s.tag)}` : null;
+}

@@ -29,7 +29,7 @@ export default function About() {
         cards list for, not what you would get selling them. Nothing here is gambling: there is nothing to pay and nothing to win.
       </p>
       <h2>How we earn</h2>
-      <p>Some buy links are affiliate links (TCGplayer, eBay). We may earn a commission when you buy; it never changes a price or the order of sellers.</p>
+      <p>Some buy links are affiliate links (TCGplayer, eBay, Amazon). As an Amazon Associate we earn from qualifying purchases. We may earn a commission when you buy; it never changes a price or the order of sellers.</p>
     </>
   );
 }

@@ -9,7 +9,8 @@ import { poolLabel } from "@/lib/rip-source";
 import { boxPrice, liveSets, setBySlug } from "@/lib/data";
 import { BULK_CENTS, beatRate, packEv, poolOdds } from "@/lib/model";
 import { cardImage, longDate, usd } from "@/lib/format";
-import { ebaySearchUrl, storeUrl, subId, tcgplayerUrl } from "@/lib/affiliate";
+import { amazonSearchUrl, ebaySearchUrl, storeUrl, subId, tcgplayerUrl } from "@/lib/affiliate";
+import { DEAL_LABEL, buyButtonClass, checkButtonLabel } from "@/lib/buy-button";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -46,6 +47,7 @@ export default function SetPage({ params }: { params: { set: string } }) {
     products.push({ key: "bundle", name: d.bundle.name, packs: d.bundle.packs, price: bp, buyHref: tcgplayerUrl(d.bundle.tcgUrl, sub("bundle", d.bundle.id)), unit: "bundle" });
   }
   const ebay = ebaySearchUrl(`${m.game} ${m.box.name}`, "US", sub("ebay-box"));
+  const amazon = amazonSearchUrl(`${m.game} ${m.box.name}`, "US");
   // Boxes and cases (owner, 2026-12-18): the same set's case beside the box, a per-box figure only when its title states the count.
   const kase = d.case ?? null;
   const casePrice = kase ? kase.cheapest?.cents ?? kase.market : null;
@@ -67,7 +69,7 @@ export default function SetPage({ params }: { params: { set: string } }) {
     <tr key={o.source}>
       <td>{o.name}</td>
       <td className="n">{usd(o.cents)}</td>
-      <td><BuyLink href={storeUrl(o.url)} source={o.source} market="US" placement="where-store" paid={false}>link</BuyLink></td>
+      <td><BuyLink href={storeUrl(o.url)} source={o.source} market="US" placement="where-store" paid={false} className={`go ${buyButtonClass(o.source)}`}>{DEAL_LABEL}</BuyLink></td>
     </tr>
   );
 
@@ -86,19 +88,26 @@ export default function SetPage({ params }: { params: { set: string } }) {
       <BoxFacts m={m} d={d} products={products} ours={{ ev: boxEv, all: boxAll, beat }} casePrice={casePrice} perBox={perBox} />
 
       <h2>Where to buy the {m.set} {unit}</h2>
-      {/* TCGplayer, then the eBay search, then every store that has it, cheapest first: the order of every Compare Empire price table. */}
+      {/* TCGplayer, eBay and Amazon always (owner, 2027-01-02), a tagged search where there is no price, then every store that has it, cheapest first: the order of every Compare Empire price table. */}
       <table className="rows">
         <tbody>
           <tr>
-            <td>TCGplayer</td>
-            <td className="n">{d.box.market ? `${usd(d.box.market)} market` : "see price"}</td>
-            <td><BuyLink href={tcgBox} source="tcgplayer" market="US" placement="where-tcgplayer" paid>link</BuyLink></td>
+            <td>TCGplayer <small className="muted">Ad</small></td>
+            <td className="n">{d.box.market ? `${usd(d.box.market)} market` : "–"}</td>
+            <td><BuyLink href={tcgBox} source="tcgplayer" market="US" placement="where-tcgplayer" paid className="go btn-buy">{d.box.market ? DEAL_LABEL : checkButtonLabel("tcgplayer")}</BuyLink></td>
           </tr>
           {ebay && (
             <tr>
               <td>eBay <small className="muted">Ad</small></td>
-              <td className="n">search</td>
-              <td><BuyLink href={ebay} source="ebay" market="US" placement="where-ebay" paid>link</BuyLink></td>
+              <td className="n">–</td>
+              <td><BuyLink href={ebay} source="ebay" market="US" placement="where-ebay" paid className="go btn-buy">{checkButtonLabel("ebay")}</BuyLink></td>
+            </tr>
+          )}
+          {amazon && (
+            <tr>
+              <td>Amazon <small className="muted">Ad</small></td>
+              <td className="n">–</td>
+              <td><BuyLink href={amazon} source="amazon" market="US" placement="where-amazon" paid className="go btn-buy">{checkButtonLabel("amazon")}</BuyLink></td>
             </tr>
           )}
           {stores.slice(0, 10).map(storeRow)}
@@ -133,8 +142,8 @@ export default function SetPage({ params }: { params: { set: string } }) {
             <span className="nm">{r[1]}</span>
             <span className="muted small">{rarityOf(k)}</span>
             <span className="pr">{usd(r[3])}</span>
-            <BuyLink href={tcgplayerUrl(`https://www.tcgplayer.com/product/${r[0]}`, sub("chase", r[0]))} source="tcgplayer" market="US" placement="chase" paid>
-              Buy the card
+            <BuyLink href={tcgplayerUrl(`https://www.tcgplayer.com/product/${r[0]}`, sub("chase", r[0]))} source="tcgplayer" market="US" placement="chase" paid className="go btn-buy">
+              {DEAL_LABEL}
             </BuyLink>
           </li>
         ))}
